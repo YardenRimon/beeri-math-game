@@ -3,55 +3,225 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#4f46e5" />
-  <meta name="description" content="משחק ואפליקציה ללימוד ותרגול חשבון לגיל יסודי" />
-  <title>עולם החשבון</title>
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="description" content="אי ההרפתקאות בחשבון - עולמות אינסופיים עם חיבור, חיסור וחילוק רגיל, יצורים וספינות אוויר" />
+  <title>אי ההרפתקאות בחשבון</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="app" class="app-shell">
-    <header class="app-header">
-      <div class="brand">
-        <span class="brand-icon" aria-hidden="true">🧮</span>
-        <div>
-          <h1 class="brand-title">עולם החשבון</h1>
-          <p class="brand-subtitle">לימוד ותרגול חשבון לגיל יסודי</p>
+  <div id="app" class="game-root">
+    <!-- סרגל עליון: ניווט בין עולמות אינסופיים, מטבעות וכוכבים -->
+    <header class="top-hud">
+      <div class="world-nav">
+        <button id="prevWorldBtn" class="hud-circle-btn" type="button" aria-label="עולם קודם" title="עולם קודם">◀</button>
+        <div class="world-title-box">
+          <div class="world-name-row">
+            <span id="worldEmoji" class="world-emoji">🌴</span>
+            <h1 id="worldTitle" class="world-title">עולם 1: אי היער הקסום</h1>
+          </div>
+          <div class="world-sub-row">
+            <span id="worldOpBadge" class="op-pill">חיבור (+)</span>
+            <span id="worldProgressText" class="world-progress-text">0/21 ⭐</span>
+          </div>
         </div>
+        <button id="nextWorldBtn" class="hud-circle-btn" type="button" aria-label="עולם הבא" title="עולם הבא">▶</button>
       </div>
-      <div class="header-actions">
-        <button id="soundToggle" class="icon-btn" type="button" aria-label="הפעלת או השתקת צלילים" title="צלילים">
-          🔊
-        </button>
+
+      <div class="hud-stats">
+        <div class="stat-chip coins-chip" title="מטבעות לקניית ספינות אוויר ויצורים">
+          <span class="stat-icon">🪙</span>
+          <span id="coinsCount">0</span>
+        </div>
+        <div class="stat-chip stars-chip" title="סך הכוכבים שאספת">
+          <span class="stat-icon">⭐</span>
+          <span id="starsCount">0</span>
+        </div>
+        <button id="soundToggle" class="hud-circle-btn sound-btn" type="button" aria-label="צלילים" title="הפעלה או השתקה">🔊</button>
       </div>
     </header>
 
-    <main id="mainContent" class="app-main">
-      <section class="hero-card">
-        <div class="status-badge">✅ התשתית מוכנה ופעילה ב-GitHub Pages</div>
-        <h2>ברוכים הבאים לעולם החשבון!</h2>
-        <p class="hero-text">
-          התשתית של המשחק הוקמה בהצלחה. אפשר להתחיל לאפיין ולבנות את שלבי התרגול,
-          המשחקים, הפרסים והעיצוב — או לנסות תרגיל חימום קצר כבר עכשיו.
-        </p>
+    <!-- כפתורים קטנים צפים בצד המסך: ספינות אוויר, יצורים, ומפת עולמות -->
+    <aside class="side-dock" aria-label="תפריט מהיר">
+      <button id="openAirshipBtn" class="dock-btn dock-airship" type="button" title="ספינות אוויר">
+        <span id="dockAirshipPreview" class="dock-preview"></span>
+        <span class="dock-label">ספינות אוויר</span>
+        <span id="airshipAffordableDot" class="notify-dot hidden" aria-hidden="true">!</span>
+      </button>
 
-        <div id="topicPills" class="topic-pills" aria-label="נושאי תרגול"></div>
+      <button id="openCreatureBtn" class="dock-btn dock-creature" type="button" title="בחירת יצור">
+        <span id="dockCreaturePreview" class="dock-preview"></span>
+        <span class="dock-label">יצורים</span>
+        <span id="creatureAffordableDot" class="notify-dot hidden" aria-hidden="true">!</span>
+      </button>
 
-        <div class="warmup-box" id="warmupBox">
-          <div class="warmup-meta">
-            <span id="warmupTopicLabel">חיבור</span>
-            <span id="warmupScore">⭐ 0</span>
-          </div>
-          <div id="warmupQuestion" class="warmup-question" dir="ltr">3 + 4 = ?</div>
-          <div id="warmupOptions" class="warmup-options"></div>
-          <p id="warmupFeedback" class="warmup-feedback" aria-live="polite"></p>
+      <button id="openWorldsBtn" class="dock-btn dock-worlds" type="button" title="מפת העולמות האינסופית">
+        <span class="dock-emoji">🗺️</span>
+        <span class="dock-label">עולמות ∞</span>
+      </button>
+    </aside>
+
+    <!-- מפת האי המצוירת בסגנון עשר אצבעות -->
+    <main class="map-viewport" id="mapViewport">
+      <div id="worldScene" class="world-scene">
+        <!-- שכבת נוף SVG מצויר לפי ביומת העולם -->
+        <div id="islandBackdrop" class="island-backdrop"></div>
+
+        <!-- ספינת האוויר המרחפת בשמיים מעל האי -->
+        <div id="floatingAirship" class="floating-airship" title="לחץ כדי להחליף ספינת אוויר"></div>
+
+        <!-- שביל השלבים והתחנות על האי -->
+        <svg id="pathSvg" class="path-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="stageNodesLayer" class="stage-nodes-layer"></div>
+
+        <!-- אנימציית מעבר ספינת אוויר בין עולמות -->
+        <div id="travelOverlay" class="travel-overlay hidden">
+          <div id="travelShip" class="travel-ship"></div>
+          <div id="travelCaption" class="travel-caption">טסים לעולם הבא...</div>
         </div>
-      </section>
+      </div>
+
+      <!-- סרגל תחתון קטן: פרטי השלב הנבחר וכפתור יציאה להרפתקה -->
+      <div class="bottom-bar">
+        <div class="selected-stage-info">
+          <div id="selectedStageTitle" class="stage-bar-title">שלב 1: שביל הפרפרים</div>
+          <div id="selectedStageSub" class="stage-bar-sub">חיבור • 6 תרגילים • פרס 20 🪙</div>
+        </div>
+        <button id="playSelectedBtn" class="play-cta-btn" type="button">
+          🚀 צא להרפתקה!
+        </button>
+      </div>
     </main>
 
-    <footer class="app-footer">
-      <span>נבנה עבור בארי • תשתית מוכנה לפיתוח ופריסה</span>
-    </footer>
+    <!-- מסך השלב (הרפתקת פתרון התרגילים) -->
+    <section id="stageScreen" class="stage-screen hidden" aria-label="מסך תרגול והרפתקה">
+      <div class="stage-shell">
+        <div class="stage-topbar">
+          <button id="exitStageBtn" class="stage-back-btn" type="button">🗺️ חזרה לאי</button>
+          <div id="stageTitleLabel" class="stage-top-title">שביל הפרפרים</div>
+          <div class="stage-top-right">
+            <div id="heartsDisplay" class="hearts-display" aria-label="לבבות">❤️❤️❤️</div>
+            <div id="streakBadge" class="streak-badge hidden">🔥 רצף 0</div>
+          </div>
+        </div>
+
+        <!-- שביל אבני הקפיצה של היצור לעבר תיבת האוצר -->
+        <div id="adventureTrack" class="adventure-track" dir="ltr">
+          <div id="trackStones" class="track-stones"></div>
+          <div id="trackHero" class="track-hero"></div>
+          <div id="trackGoal" class="track-goal" title="תיבת האוצר">🧰</div>
+        </div>
+
+        <!-- כרטיס התרגיל האופקי (רגיל, בלי מאונך!) -->
+        <div class="question-card">
+          <div class="question-header-row">
+            <span id="questionCounter" class="q-counter">שאלה 1 מתוך 6</span>
+            <div class="question-tools">
+              <button id="hintBtn" class="mini-tool-btn" type="button">💡 רמז</button>
+              <button id="inputModeBtn" class="mini-tool-btn" type="button">⌨️ הקלדה</button>
+            </div>
+          </div>
+
+          <div id="questionEquation" class="equation-display" dir="ltr">7 + 5 = ?</div>
+          <div id="hintBox" class="hint-box hidden"></div>
+
+          <!-- מצב בחירת אבני תשובה -->
+          <div id="choicesGrid" class="choices-grid"></div>
+
+          <!-- מצב הקלדת תשובה חופשית (אופציונלי) -->
+          <div id="keypadArea" class="keypad-area hidden">
+            <div class="typed-row">
+              <div id="typedDisplay" class="typed-display" dir="ltr">?</div>
+              <button id="typedSubmitBtn" class="typed-submit-btn" type="button">בדוק ✓</button>
+            </div>
+            <div class="keypad-grid">
+              <button type="button" class="kp-btn" data-key="1">1</button>
+              <button type="button" class="kp-btn" data-key="2">2</button>
+              <button type="button" class="kp-btn" data-key="3">3</button>
+              <button type="button" class="kp-btn" data-key="4">4</button>
+              <button type="button" class="kp-btn" data-key="5">5</button>
+              <button type="button" class="kp-btn" data-key="6">6</button>
+              <button type="button" class="kp-btn" data-key="7">7</button>
+              <button type="button" class="kp-btn" data-key="8">8</button>
+              <button type="button" class="kp-btn" data-key="9">9</button>
+              <button type="button" class="kp-btn kp-clear" data-key="clear">נקה</button>
+              <button type="button" class="kp-btn" data-key="0">0</button>
+              <button type="button" class="kp-btn kp-back" data-key="back">⌫</button>
+            </div>
+          </div>
+
+          <div id="stageFeedback" class="stage-feedback" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- שכבת קונפטי וחגיגה -->
+      <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+    </section>
+
+    <!-- חלון סיום שלב -->
+    <div id="resultModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card result-card">
+        <div id="resultBadge" class="result-emoji">🏆</div>
+        <h2 id="resultTitle">כל הכבוד! השלב הושלם!</h2>
+        <div id="resultStars" class="result-stars">⭐⭐⭐</div>
+        <p id="resultText" class="result-text"></p>
+        <div id="resultCoinsPill" class="reward-pill">+25 🪙</div>
+        <div id="resultUnlockNote" class="unlock-banner hidden"></div>
+        <div class="result-actions">
+          <button id="resultNextBtn" class="primary-btn" type="button">השלב הבא ▶</button>
+          <button id="resultRetryBtn" class="secondary-btn" type="button">שחק שוב ↺</button>
+          <button id="resultMapBtn" class="ghost-btn" type="button">חזרה לאי</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- האנגר ספינות האוויר -->
+    <div id="airshipModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card shop-modal">
+        <div class="modal-header">
+          <div>
+            <h2>🎈 נמל ספינות האוויר</h2>
+            <p class="modal-sub">קנה ספינת אוויר חדשה במטבעות והטס אותה בין העולמות!</p>
+          </div>
+          <div class="modal-header-right">
+            <span class="modal-coins-pill">🪙 <span id="airshipModalCoins">0</span></span>
+            <button class="close-modal-btn" data-close="airshipModal" type="button" aria-label="סגור">✕</button>
+          </div>
+        </div>
+        <div id="airshipGrid" class="shop-grid"></div>
+      </div>
+    </div>
+
+    <!-- חלון בחירת וקניית יצורים -->
+    <div id="creatureModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card shop-modal">
+        <div class="modal-header">
+          <div>
+            <h2>👾 בחירת יצור ההרפתקאות</h2>
+            <p class="modal-sub">בחר את היצור החמוד שיוצא איתך להרפתקה!</p>
+          </div>
+          <div class="modal-header-right">
+            <span class="modal-coins-pill">🪙 <span id="creatureModalCoins">0</span></span>
+            <button class="close-modal-btn" data-close="creatureModal" type="button" aria-label="סגור">✕</button>
+          </div>
+        </div>
+        <div id="creatureGrid" class="shop-grid"></div>
+      </div>
+    </div>
+
+    <!-- מפת העולמות האינסופית -->
+    <div id="worldsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card shop-modal">
+        <div class="modal-header">
+          <div>
+            <h2>🗺️ מפת העולמות האינסופית</h2>
+            <p class="modal-sub">טוס עם ספינת האוויר לכל עולם שפתחת — וגלה עוד אינסוף עולמות!</p>
+          </div>
+          <button class="close-modal-btn" data-close="worldsModal" type="button" aria-label="סגור">✕</button>
+        </div>
+        <div id="worldsGrid" class="worlds-grid"></div>
+      </div>
+    </div>
   </div>
 
   <script src="data.js"></script>
