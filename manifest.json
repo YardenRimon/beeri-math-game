@@ -1,0 +1,11 @@
+{
+  "name": "עולם החשבון",
+  "short_name": "חשבון",
+  "description": "משחק ואפליקציה ללימוד ותרגול חשבון לגיל יסודי",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef2ff",
+  "theme_color": "#4f46e5",
+  "lang": "he",
+  "dir": "rtl"
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="description" content="משחק ואפליקציה ללימוד ותרגול חשבון לגיל יסודי" />
+  <title>עולם החשבון</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🧮</span>
+        <div>
+          <h1 class="brand-title">עולם החשבון</h1>
+          <p class="brand-subtitle">לימוד ותרגול חשבון לגיל יסודי</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="soundToggle" class="icon-btn" type="button" aria-label="הפעלת או השתקת צלילים" title="צלילים">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <main id="mainContent" class="app-main">
+      <section class="hero-card">
+        <div class="status-badge">✅ התשתית מוכנה ופעילה ב-GitHub Pages</div>
+        <h2>ברוכים הבאים לעולם החשבון!</h2>
+        <p class="hero-text">
+          התשתית של המשחק הוקמה בהצלחה. אפשר להתחיל לאפיין ולבנות את שלבי התרגול,
+          המשחקים, הפרסים והעיצוב — או לנסות תרגיל חימום קצר כבר עכשיו.
+        </p>
+
+        <div id="topicPills" class="topic-pills" aria-label="נושאי תרגול"></div>
+
+        <div class="warmup-box" id="warmupBox">
+          <div class="warmup-meta">
+            <span id="warmupTopicLabel">חיבור</span>
+            <span id="warmupScore">⭐ 0</span>
+          </div>
+          <div id="warmupQuestion" class="warmup-question" dir="ltr">3 + 4 = ?</div>
+          <div id="warmupOptions" class="warmup-options"></div>
+          <p id="warmupFeedback" class="warmup-feedback" aria-live="polite"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>נבנה עבור בארי • תשתית מוכנה לפיתוח ופריסה</span>
+    </footer>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="sound.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
