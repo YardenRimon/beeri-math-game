@@ -25,6 +25,7 @@
   let state = loadState();
   let activeRun = null;
   let toastTimer = null;
+  let deferredInstallPrompt = null;
 
   const els = {
     prevWorldBtn: document.getElementById("prevWorldBtn"),
@@ -49,6 +50,10 @@
     openAirshipBtn: document.getElementById("openAirshipBtn"),
     openCreatureBtn: document.getElementById("openCreatureBtn"),
     openWorldsBtn: document.getElementById("openWorldsBtn"),
+    installAppBtn: document.getElementById("installAppBtn"),
+    installModal: document.getElementById("installModal"),
+    installNativeNowBtn: document.getElementById("installNativeNowBtn"),
+    installStepsBox: document.getElementById("installStepsBox"),
     dockAirshipPreview: document.getElementById("dockAirshipPreview"),
     dockCreaturePreview: document.getElementById("dockCreaturePreview"),
     airshipAffordableDot: document.getElementById("airshipAffordableDot"),
@@ -1183,10 +1188,96 @@
     });
   });
 
-  [els.airshipModal, els.creatureModal, els.worldsModal].forEach((backdrop) => {
+  [els.airshipModal, els.creatureModal, els.worldsModal, els.installModal].forEach((backdrop) => {
     backdrop.addEventListener("click", (e) => {
       if (e.target === backdrop) backdrop.classList.add("hidden");
     });
+  });
+
+  // ========== התקנה כאפליקציה בטלפון (PWA) ==========
+  function isRunningStandalone() {
+    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  }
+
+  function isIOSDevice() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent);
+  }
+
+  function updateInstallButtonVisibility() {
+    if (!els.installAppBtn) return;
+    els.installAppBtn.classList.toggle("hidden", isRunningStandalone());
+  }
+
+  async function triggerNativeInstall() {
+    if (!deferredInstallPrompt) return false;
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    els.installModal.classList.add("hidden");
+    if (choice && choice.outcome === "accepted") {
+      SFX.win();
+      showMapToast("🎉 האפליקציה הותקנה בהצלחה במסך הבית!");
+      els.installAppBtn.classList.add("hidden");
+    }
+    return true;
+  }
+
+  function openInstallFlow() {
+    SFX.click();
+    if (deferredInstallPrompt) {
+      triggerNativeInstall();
+      return;
+    }
+
+    els.installNativeNowBtn.classList.toggle("hidden", !deferredInstallPrompt);
+
+    if (isIOSDevice()) {
+      els.installStepsBox.innerHTML = `
+        <strong>התקנה באייפון / אייפד (Safari):</strong>
+        <ol>
+          <li>לחץ על כפתור השיתוף <strong>⬆️</strong> בתחתית הדפדפן.</li>
+          <li>גלול ובחר <strong>"הוסף למסך הבית"</strong> (Add to Home Screen).</li>
+          <li>לחץ <strong>"הוסף"</strong> — והמשחק יופיע כאפליקציה רגילה!</li>
+        </ol>
+      `;
+    } else {
+      els.installStepsBox.innerHTML = `
+        <strong>התקנה בטלפון אנדרואיד או במחשב (Chrome / Edge):</strong>
+        <ol>
+          <li>לחץ על כפתור התפריט <strong>⋮</strong> בפינה העליונה של הדפדפן.</li>
+          <li>בחר <strong>"התקן אפליקציה"</strong> או <strong>"הוסף למסך הבית"</strong>.</li>
+          <li>אשר <strong>"התקן"</strong> — והמשחק יותקן כאפליקציה רגילה!</li>
+        </ol>
+      `;
+    }
+
+    els.installModal.classList.remove("hidden");
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallButtonVisibility();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    els.installModal.classList.add("hidden");
+    if (els.installAppBtn) els.installAppBtn.classList.add("hidden");
+    SFX.win();
+    showMapToast("🎉 האפליקציה הותקנה בטלפון בהצלחה!");
+  });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  els.installAppBtn.addEventListener("click", openInstallFlow);
+  els.installNativeNowBtn.addEventListener("click", () => {
+    SFX.click();
+    triggerNativeInstall();
   });
 
   // כפתורי מסך בחירת הגיל
@@ -1206,6 +1297,7 @@
 
   // אתחול
   SFX.setEnabled(state.sound);
+  updateInstallButtonVisibility();
   renderMap("instant");
   if (!state.age) {
     openWelcomeAgeScreen(false);

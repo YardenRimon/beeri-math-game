@@ -4,10 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0284c7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="אי החשבון" />
   <meta name="description" content="אי ההרפתקאות בחשבון - 100 שלבים בכל עולם, עולמות אינסופיים עם חיבור, חיסור וכפל רגיל, יצורים וספינות אוויר" />
   <title>אי ההרפתקאות בחשבון</title>
-  <link rel="manifest" href="manifest.json?v=7" />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json?v=8" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
   <div id="app" class="game-root">
@@ -63,6 +69,11 @@
       <button id="openWorldsBtn" class="dock-btn dock-worlds" type="button" title="מפת העולמות האינסופית">
         <span class="dock-emoji">🗺️</span>
         <span class="dock-label">עולמות ∞</span>
+      </button>
+
+      <button id="installAppBtn" class="dock-btn dock-install" type="button" title="התקנת המשחק לטלפון כאפליקציה">
+        <span class="dock-emoji">📲</span>
+        <span class="dock-label">התקנה</span>
       </button>
     </aside>
 
@@ -248,6 +259,28 @@
       </div>
     </section>
 
+    <!-- חלון התקנת המשחק לטלפון כאפליקציה -->
+    <div id="installModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card install-modal-card">
+        <div class="modal-header">
+          <div>
+            <h2>📲 התקנה לטלפון כאפליקציה</h2>
+            <p class="modal-sub">התקן את "אי ההרפתקאות בחשבון" למסך הבית ותשחק כמו אפליקציה רגילה!</p>
+          </div>
+          <button class="close-modal-btn" data-close="installModal" type="button" aria-label="סגור">✕</button>
+        </div>
+        <div class="install-preview-row">
+          <img src="icon-192.png" alt="אייקון האפליקציה" class="install-app-icon" />
+          <div>
+            <div class="install-app-name">אי ההרפתקאות בחשבון</div>
+            <div class="install-app-meta">אפליקציה חינמית • עובדת במסך מלא</div>
+          </div>
+        </div>
+        <button id="installNativeNowBtn" class="primary-btn install-now-btn hidden" type="button">📲 התקן עכשיו בלחיצה!</button>
+        <div id="installStepsBox" class="install-steps-box"></div>
+      </div>
+    </div>
+
     <!-- מפת העולמות האינסופית -->
     <div id="worldsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
       <div class="modal-card shop-modal">
@@ -263,8 +296,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=7"></script>
-  <script src="sound.js?v=7"></script>
-  <script src="game.js?v=7"></script>
+  <script src="data.js?v=8"></script>
+  <script src="sound.js?v=8"></script>
+  <script src="game.js?v=8"></script>
 </body>
 </html>
