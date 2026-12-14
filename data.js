@@ -186,12 +186,11 @@ window.MATH_DATA = (() => {
     add: { id: "add", label: "חיבור (+)", short: "חיבור", symbol: "+", color: "#16a34a" },
     sub: { id: "sub", label: "חיסור (−)", short: "חיסור", symbol: "−", color: "#0284c7" },
     mul: { id: "mul", label: "כפל (×)", short: "כפל", symbol: "×", color: "#9333ea" },
-    div: { id: "div", label: "חילוק (÷)", short: "חילוק", symbol: "÷", color: "#ea580c" },
-    mix: { id: "mix", label: "הכל ביחד (+ − × ÷)", short: "משולב", symbol: "✨", color: "#d97706" }
+    mix: { id: "mix", label: "חיבור, חיסור וכפל (+ − ×)", short: "משולב", symbol: "✨", color: "#d97706" }
   };
 
-  // סדר פעולות מגוון בתוך כל 10 שלבים — כך שבכל עולם יש חיבור, חיסור, כפל וחילוק!
-  const tenStagePattern = ["add", "sub", "mul", "div", "add", "sub", "mul", "div", "mix", "mix"];
+  // סדר פעולות בתוך כל 10 שלבים — חיבור, חיסור וכפל בלבד (ללא חילוק!)
+  const tenStagePattern = ["add", "sub", "mul", "add", "sub", "mul", "add", "sub", "mul", "mix"];
 
   function seededRandom(seed) {
     let s = (seed * 9301 + 49297) % 233280;
@@ -268,7 +267,7 @@ window.MATH_DATA = (() => {
       name,
       shortName: `${biome.baseName}${suffix}`,
       emoji: biome.emoji,
-      operationLabel: "חיבור, חיסור, כפל וחילוק (+ − × ÷)",
+      operationLabel: "חיבור, חיסור וכפל (+ − ×)",
       stagesCount: STAGES_PER_WORLD,
       stages
     };
@@ -497,27 +496,21 @@ window.MATH_DATA = (() => {
     let a, b;
 
     if (tier === 0) {
-      // גיל 4–5: כפל קטן מאוד ב-1 וב-2
       a = pick([1, 2]);
       b = randInt(1, Math.min(5, 3 + Math.floor(prog / 3)));
     } else if (tier === 1) {
-      // גיל 6–7: לוח קל של 2, 3, 5, 10
       a = pick(prog < 4 ? [2, 3, 5] : [2, 3, 4, 5, 10]);
       b = randInt(2, Math.min(8, 5 + Math.floor(prog / 2)));
     } else if (tier === 2) {
-      // גיל 8–9: לוח הכפל עד 10×10
       a = randInt(2 + Math.floor(prog / 3), Math.min(10, 6 + Math.floor(prog / 2)));
       b = randInt(2, Math.min(10, 7 + Math.floor(prog / 3)));
     } else if (tier === 3) {
-      // גיל 10–12: כפל עד 12×12 ועשרות
       a = randInt(4 + Math.floor(prog / 3), 12);
       b = randInt(4, Math.min(14, 10 + Math.floor(prog / 2)));
     } else if (tier === 4) {
-      // גיל 13–17: דו-ספרתי × חד/דו-ספרתי
       a = randInt(7 + Math.floor(prog / 2), 18 + Math.floor(prog / 2));
       b = randInt(6, 13 + Math.floor(prog / 3));
     } else {
-      // גיל 18–50: כפל מאתגר בראש למבוגרים!
       a = randInt(12 + prog, 26 + prog * 2);
       b = randInt(7 + Math.floor(prog / 2), 16 + Math.floor(prog / 2));
     }
@@ -530,43 +523,6 @@ window.MATH_DATA = (() => {
     return { a, b, symbol: "×", answer, hint, op: "mul" };
   }
 
-  // 4. חילוק רגיל ומדויק בלבד (ללא שארית וללא חילוק ארוך) — מותאם לגיל
-  function makeDivision(stageLevel, age) {
-    const { tier } = getAgeTier(age);
-    const prog = Math.min(9, Math.max(0, stageLevel - 1));
-    let divisor, quotient;
-
-    if (tier === 0) {
-      // גיל 4–5: חלוקה פשוטה ל-2
-      divisor = 2;
-      quotient = randInt(1, Math.min(5, 3 + Math.floor(prog / 3)));
-    } else if (tier === 1) {
-      // גיל 6–7: חילוק ב-2, 3, 5
-      divisor = pick(prog < 4 ? [2, 3, 5] : [2, 3, 4, 5, 10]);
-      quotient = randInt(2, Math.min(7, 4 + Math.floor(prog / 2)));
-    } else if (tier === 2) {
-      // גיל 8–9: חילוק מתוך לוח הכפל עד 10
-      divisor = randInt(2 + Math.floor(prog / 3), Math.min(10, 6 + Math.floor(prog / 2)));
-      quotient = randInt(2, Math.min(10, 7 + Math.floor(prog / 3)));
-    } else if (tier === 3) {
-      // גיל 10–12: חילוק עד 144
-      divisor = randInt(4, 12);
-      quotient = randInt(4, Math.min(14, 10 + Math.floor(prog / 2)));
-    } else if (tier === 4) {
-      // גיל 13–17: חילוק מדויק גדול
-      divisor = randInt(6, 15);
-      quotient = randInt(7, 16 + Math.floor(prog / 2));
-    } else {
-      // גיל 18–50: חילוק מאתגר למבוגרים (מדויק, בלי שארית!)
-      divisor = randInt(8 + Math.floor(prog / 2), 18 + Math.floor(prog / 2));
-      quotient = randInt(9 + Math.floor(prog / 2), 22 + prog);
-    }
-
-    const dividend = divisor * quotient;
-    const hint = `כמה קבוצות שוות של ${divisor} נכנסות בתוך ${dividend}? (חשוב: ${divisor} × ? = ${dividend})`;
-    return { a: dividend, b: divisor, symbol: "÷", answer: quotient, hint, op: "div" };
-  }
-
   function buildChoices(answer, op) {
     const choices = new Set([answer]);
     const spread = answer <= 12 ? 4 : answer <= 40 ? 9 : Math.max(14, Math.round(answer * 0.14));
@@ -575,9 +531,7 @@ window.MATH_DATA = (() => {
     while (choices.size < 4 && attempts < 70) {
       attempts++;
       let candidate;
-      if (op === "div") {
-        candidate = answer + pick([-4, -3, -2, -1, 1, 2, 3, 4]);
-      } else if (op === "mul") {
+      if (op === "mul") {
         const smartMul = [-12, -10, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 10, 12];
         candidate = answer + pick(smartMul);
       } else {
@@ -598,12 +552,11 @@ window.MATH_DATA = (() => {
   }
 
   function generateQuestion(operation, stageLevel, age = 8) {
-    const actualOp = operation === "mix" ? pick(["add", "sub", "mul", "div"]) : operation;
+    const actualOp = operation === "mix" ? pick(["add", "sub", "mul"]) : operation;
     let q;
     if (actualOp === "add") q = makeAddition(stageLevel, age);
     else if (actualOp === "sub") q = makeSubtraction(stageLevel, age);
-    else if (actualOp === "mul") q = makeMultiplication(stageLevel, age);
-    else q = makeDivision(stageLevel, age);
+    else q = makeMultiplication(stageLevel, age);
 
     return {
       ...q,

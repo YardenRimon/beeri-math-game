@@ -421,7 +421,7 @@
     // עדכון HUD עליון
     els.worldEmoji.textContent = world.emoji;
     els.worldTitle.textContent = world.name;
-    els.worldOpBadge.textContent = "+ − × ÷";
+    els.worldOpBadge.textContent = "+ − ×";
     els.worldOpBadge.style.background = world.biome.badgeColor;
     els.worldStageProgress.textContent = `שלב ${Math.min(completedCount + 1, STAGES_PER_WORLD)}/${STAGES_PER_WORLD}`;
     els.worldStarsProgress.textContent = `${getWorldTotalStars(world.number)}/${STAGES_PER_WORLD * 3} ⭐`;
@@ -999,7 +999,7 @@
         <div class="world-card-name">${w.name}</div>
         <div class="world-card-meta">
           ${unlocked
-            ? `⭐ ${getWorldTotalStars(num)}/${STAGES_PER_WORLD * 3} • + − × ÷`
+            ? `⭐ ${getWorldTotalStars(num)}/${STAGES_PER_WORLD * 3} • + − ×`
             : (isNextUp ? `העולם הבא! סיים את שלב 100 בעולם ${num - 1}` : `נעול — סיים קודם את עולם ${num - 1}`)}
         </div>
       `;
