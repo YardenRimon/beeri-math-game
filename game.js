@@ -42,6 +42,7 @@
     mapToast: document.getElementById("mapToast"),
     welcomeAgeScreen: document.getElementById("welcomeAgeScreen"),
     welcomeHeroesArt: document.getElementById("welcomeHeroesArt"),
+    ageButtonsGrid: document.getElementById("ageButtonsGrid"),
     welcomeResetBtn: document.getElementById("welcomeResetBtn"),
     welcomeCloseBtn: document.getElementById("welcomeCloseBtn"),
 
@@ -424,7 +425,8 @@
     els.worldOpBadge.style.background = world.biome.badgeColor;
     els.worldStageProgress.textContent = `שלב ${Math.min(completedCount + 1, STAGES_PER_WORLD)}/${STAGES_PER_WORLD}`;
     els.worldStarsProgress.textContent = `${getWorldTotalStars(world.number)}/${STAGES_PER_WORLD * 3} ⭐`;
-    els.ageBadgeText.textContent = state.age ? `גיל ${state.age}` : "גיל";
+    const tierInfo = state.age ? DATA.getAgeTier(state.age) : null;
+    els.ageBadgeText.textContent = state.age ? `גיל ${state.age} (${tierInfo.label})` : "גיל";
 
     els.prevWorldBtn.disabled = world.number <= 1;
     els.nextWorldBtn.classList.toggle("locked-nav", !nextWorldUnlocked);
@@ -1018,17 +1020,35 @@
     els.worldsModal.classList.remove("hidden");
   }
 
-  // ========== מסך פתיחה לבחירת גיל ==========
+  // ========== מסך פתיחה לבחירת גיל (4 עד 50) ==========
+  function renderAgeButtons() {
+    els.ageButtonsGrid.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    for (let age = 4; age <= 50; age++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `age-num-btn${state.age === age ? " current-age" : ""}`;
+      btn.dataset.age = String(age);
+      btn.textContent = String(age);
+      btn.addEventListener("click", () => {
+        state.age = age;
+        saveState();
+        SFX.buy();
+        els.welcomeAgeScreen.classList.add("hidden");
+        renderMap("instant");
+      });
+      frag.appendChild(btn);
+    }
+    els.ageButtonsGrid.appendChild(frag);
+  }
+
   function openWelcomeAgeScreen(allowClose = false) {
     els.welcomeHeroesArt.innerHTML =
       DATA.renderCreatureSVG("fluffy", 62) +
       DATA.renderAirshipSVG(state.selectedAirship, 76) +
       DATA.renderCreatureSVG("bloopy", 62);
 
-    document.querySelectorAll(".age-num-btn").forEach((btn) => {
-      const btnAge = Number(btn.dataset.age);
-      btn.classList.toggle("current-age", state.age === btnAge);
-    });
+    renderAgeButtons();
 
     els.welcomeResetBtn.classList.toggle("hidden", !allowClose);
     els.welcomeCloseBtn.classList.toggle("hidden", !allowClose);
@@ -1098,7 +1118,7 @@
       SFX.click();
       if (key === "clear") activeRun.typedValue = "";
       else if (key === "back") activeRun.typedValue = activeRun.typedValue.slice(0, -1);
-      else if (activeRun.typedValue.length < 3) activeRun.typedValue += key;
+      else if (activeRun.typedValue.length < 4) activeRun.typedValue += key;
       els.typedDisplay.textContent = activeRun.typedValue || "?";
     });
   });
@@ -1110,7 +1130,7 @@
 
   window.addEventListener("keydown", (e) => {
     if (!activeRun || activeRun.locked || state.inputMode !== "keypad") return;
-    if (e.key >= "0" && e.key <= "9" && activeRun.typedValue.length < 3) {
+    if (e.key >= "0" && e.key <= "9" && activeRun.typedValue.length < 4) {
       activeRun.typedValue += e.key;
       els.typedDisplay.textContent = activeRun.typedValue;
     } else if (e.key === "Backspace") {
@@ -1170,17 +1190,6 @@
   });
 
   // כפתורי מסך בחירת הגיל
-  document.querySelectorAll(".age-num-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const chosenAge = Number(btn.dataset.age);
-      state.age = chosenAge;
-      saveState();
-      SFX.buy();
-      els.welcomeAgeScreen.classList.add("hidden");
-      renderMap("instant");
-    });
-  });
-
   els.ageBadgeBtn.addEventListener("click", () => {
     SFX.click();
     openWelcomeAgeScreen(true);

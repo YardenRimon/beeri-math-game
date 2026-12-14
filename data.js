@@ -398,49 +398,51 @@ window.MATH_DATA = (() => {
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
-  // התאמת רמת התרגילים לגיל שנבחר במסך הפתיחה (עדיין תרגילים רגילים בלבד, בלי מאונך!)
-  function getEffectiveLevel(stageLevel, age) {
+  // פרופיל קושי אמיתי ומורגש כבר משלב 1 לפי הגיל הנבחר (4 עד 50 — תמיד אופקי, בלי מאונך!)
+  function getAgeTier(age) {
     const a = Number(age) || 8;
-    let offset = 0;
-    if (a <= 6) offset = -2;
-    else if (a === 7) offset = -1;
-    else if (a === 8) offset = 0;
-    else if (a === 9) offset = 1;
-    else if (a === 10) offset = 2;
-    else offset = 3;
-    return Math.max(1, Math.min(12, stageLevel + offset));
+    if (a <= 5) return { tier: 0, label: "קל מאוד" };      // גיל 4–5
+    if (a <= 7) return { tier: 1, label: "מתחילים" };      // גיל 6–7
+    if (a <= 9) return { tier: 2, label: "יסודי" };        // גיל 8–9
+    if (a <= 12) return { tier: 3, label: "מתקדמים" };     // גיל 10–12
+    if (a <= 17) return { tier: 4, label: "אתגר נוער" };   // גיל 13–17
+    return { tier: 5, label: "אתגר מבוגרים" };             // גיל 18–50
   }
 
-  // 1. חיבור רגיל בלבד (אופקי, ללא מאונך)
-  function makeAddition(level) {
+  // 1. חיבור רגיל בלבד (אופקי, ללא מאונך) — מותאם לגיל + התקדמות בשלבים
+  function makeAddition(stageLevel, age) {
+    const { tier } = getAgeTier(age);
+    const prog = Math.min(9, Math.max(0, stageLevel - 1)); // 0..9
     let a, b;
-    if (level <= 1) {
-      a = randInt(1, 5);
-      b = randInt(1, 10 - a);
-    } else if (level === 2) {
-      a = randInt(3, 12);
-      b = randInt(2, 18 - a);
-    } else if (level <= 4) {
-      if (Math.random() < 0.45) {
-        a = randInt(1, 6) * 10;
-        b = randInt(1, 3) * 10;
-      } else {
-        a = randInt(10, 26);
-        b = randInt(2, 9);
-      }
-    } else if (level <= 6) {
-      a = randInt(14, 42);
-      b = randInt(5, 18);
-    } else if (level <= 8) {
-      a = randInt(20, 68);
-      b = randInt(8, 28);
-    } else if (level <= 10) {
-      a = randInt(28, 88);
-      b = randInt(11, 38);
+
+    if (tier === 0) {
+      // גיל 4–5: מתחיל ממש בקטן (עד 5) ועולה בעדינות עד 12
+      const maxSum = Math.min(12, 5 + Math.floor(prog * 0.8));
+      a = randInt(1, Math.max(2, maxSum - 1));
+      b = randInt(1, Math.max(1, maxSum - a));
+    } else if (tier === 1) {
+      // גיל 6–7: מתחיל עד 15 ועולה עד 35
+      const maxSum = 14 + prog * 2;
+      a = randInt(3, maxSum - 2);
+      b = randInt(2, Math.min(12, maxSum - a));
+    } else if (tier === 2) {
+      // גיל 8–9: מתחיל ב-18–40 ועולה עד 100
+      a = randInt(12 + prog * 4, 28 + prog * 6);
+      b = randInt(5 + prog * 2, 16 + prog * 3);
+    } else if (tier === 3) {
+      // גיל 10–12: דו-ספרתי ותלת-ספרתי
+      a = randInt(28 + prog * 8, 75 + prog * 12);
+      b = randInt(14 + prog * 4, 38 + prog * 7);
+    } else if (tier === 4) {
+      // גיל 13–17: תלת-ספרתי מאתגר בראש
+      a = randInt(85 + prog * 18, 195 + prog * 28);
+      b = randInt(35 + prog * 10, 95 + prog * 16);
     } else {
-      a = randInt(45, 125);
-      b = randInt(15, 65);
+      // גיל 18–50: אתגר אמיתי למבוגרים!
+      a = randInt(145 + prog * 32, 340 + prog * 48);
+      b = randInt(78 + prog * 18, 225 + prog * 34);
     }
+
     const answer = a + b;
     const hint = b <= 10
       ? `התחל מ-${a} וספור ${b} צעדים קדימה!`
@@ -448,36 +450,39 @@ window.MATH_DATA = (() => {
     return { a, b, symbol: "+", answer, hint, op: "add" };
   }
 
-  // 2. חיסור רגיל בלבד (אופקי, ללא מאונך וללא שליליים)
-  function makeSubtraction(level) {
+  // 2. חיסור רגיל בלבד (אופקי, ללא מאונך וללא שליליים) — מותאם לגיל
+  function makeSubtraction(stageLevel, age) {
+    const { tier } = getAgeTier(age);
+    const prog = Math.min(9, Math.max(0, stageLevel - 1));
     let a, b;
-    if (level <= 1) {
-      a = randInt(3, 10);
+
+    if (tier === 0) {
+      // גיל 4–5: חיסור קטן עד 6–12
+      const maxA = Math.min(12, 5 + Math.floor(prog * 0.8));
+      a = randInt(2, maxA);
       b = randInt(1, a - 1);
-    } else if (level === 2) {
-      a = randInt(7, 18);
-      b = randInt(2, Math.min(9, a - 1));
-    } else if (level <= 4) {
-      if (Math.random() < 0.45) {
-        a = randInt(3, 9) * 10;
-        b = randInt(1, Math.floor(a / 10) - 1) * 10;
-      } else {
-        a = randInt(14, 34);
-        b = randInt(3, 9);
-      }
-    } else if (level <= 6) {
-      a = randInt(22, 55);
-      b = randInt(5, 19);
-    } else if (level <= 8) {
-      a = randInt(35, 92);
-      b = randInt(8, 28);
-    } else if (level <= 10) {
-      a = randInt(45, 110);
-      b = randInt(12, 38);
+    } else if (tier === 1) {
+      // גיל 6–7: חיסור עד 15–35
+      a = randInt(6 + prog * 2, 15 + prog * 2);
+      b = randInt(2, Math.min(10 + prog, a - 1));
+    } else if (tier === 2) {
+      // גיל 8–9: חיסור עד 40–100
+      a = randInt(22 + prog * 6, 42 + prog * 7);
+      b = randInt(6 + prog * 2, Math.min(a - 3, 18 + prog * 4));
+    } else if (tier === 3) {
+      // גיל 10–12: חיסור דו ותלת ספרתי
+      a = randInt(55 + prog * 12, 120 + prog * 15);
+      b = randInt(16 + prog * 4, Math.min(a - 5, 48 + prog * 8));
+    } else if (tier === 4) {
+      // גיל 13–17: תלת-ספרתי
+      a = randInt(140 + prog * 25, 290 + prog * 35);
+      b = randInt(45 + prog * 12, Math.min(a - 12, 125 + prog * 18));
     } else {
-      a = randInt(70, 160);
-      b = randInt(18, 55);
+      // גיל 18–50: אתגר אמיתי למבוגרים!
+      a = randInt(260 + prog * 45, 580 + prog * 60);
+      b = randInt(88 + prog * 22, Math.min(a - 19, 265 + prog * 35));
     }
+
     const answer = a - b;
     const hint = b <= 10
       ? `התחל מ-${a} ורד ${b} צעדים אחורה!`
@@ -485,31 +490,38 @@ window.MATH_DATA = (() => {
     return { a, b, symbol: "−", answer, hint, op: "sub" };
   }
 
-  // 3. כפל רגיל בלבד (לוח הכפל, אופקי, ללא מאונך)
-  function makeMultiplication(level) {
+  // 3. כפל רגיל בלבד (אופקי, ללא מאונך) — מותאם לגיל
+  function makeMultiplication(stageLevel, age) {
+    const { tier } = getAgeTier(age);
+    const prog = Math.min(9, Math.max(0, stageLevel - 1));
     let a, b;
-    if (level <= 1) {
+
+    if (tier === 0) {
+      // גיל 4–5: כפל קטן מאוד ב-1 וב-2
       a = pick([1, 2]);
-      b = randInt(1, 5);
-    } else if (level === 2) {
-      a = pick([2, 3, 5]);
-      b = randInt(2, 5);
-    } else if (level <= 4) {
-      a = pick([2, 3, 4, 5, 10]);
-      b = randInt(2, 8);
-    } else if (level <= 6) {
-      a = pick([3, 4, 5, 6, 7]);
-      b = randInt(2, 9);
-    } else if (level <= 8) {
-      a = randInt(3, 9);
-      b = randInt(3, 10);
-    } else if (level <= 10) {
-      a = randInt(4, 10);
-      b = randInt(4, 10);
+      b = randInt(1, Math.min(5, 3 + Math.floor(prog / 3)));
+    } else if (tier === 1) {
+      // גיל 6–7: לוח קל של 2, 3, 5, 10
+      a = pick(prog < 4 ? [2, 3, 5] : [2, 3, 4, 5, 10]);
+      b = randInt(2, Math.min(8, 5 + Math.floor(prog / 2)));
+    } else if (tier === 2) {
+      // גיל 8–9: לוח הכפל עד 10×10
+      a = randInt(2 + Math.floor(prog / 3), Math.min(10, 6 + Math.floor(prog / 2)));
+      b = randInt(2, Math.min(10, 7 + Math.floor(prog / 3)));
+    } else if (tier === 3) {
+      // גיל 10–12: כפל עד 12×12 ועשרות
+      a = randInt(4 + Math.floor(prog / 3), 12);
+      b = randInt(4, Math.min(14, 10 + Math.floor(prog / 2)));
+    } else if (tier === 4) {
+      // גיל 13–17: דו-ספרתי × חד/דו-ספרתי
+      a = randInt(7 + Math.floor(prog / 2), 18 + Math.floor(prog / 2));
+      b = randInt(6, 13 + Math.floor(prog / 3));
     } else {
-      a = randInt(4, 12);
-      b = randInt(4, 12);
+      // גיל 18–50: כפל מאתגר בראש למבוגרים!
+      a = randInt(12 + prog, 26 + prog * 2);
+      b = randInt(7 + Math.floor(prog / 2), 16 + Math.floor(prog / 2));
     }
+
     if (Math.random() < 0.5) [a, b] = [b, a];
     const answer = a * b;
     const smaller = Math.min(a, b);
@@ -518,31 +530,38 @@ window.MATH_DATA = (() => {
     return { a, b, symbol: "×", answer, hint, op: "mul" };
   }
 
-  // 4. חילוק רגיל ומדויק בלבד (ללא שארית וללא חילוק ארוך)
-  function makeDivision(level) {
+  // 4. חילוק רגיל ומדויק בלבד (ללא שארית וללא חילוק ארוך) — מותאם לגיל
+  function makeDivision(stageLevel, age) {
+    const { tier } = getAgeTier(age);
+    const prog = Math.min(9, Math.max(0, stageLevel - 1));
     let divisor, quotient;
-    if (level <= 1) {
+
+    if (tier === 0) {
+      // גיל 4–5: חלוקה פשוטה ל-2
       divisor = 2;
-      quotient = randInt(1, 5);
-    } else if (level === 2) {
-      divisor = pick([2, 3, 5]);
-      quotient = randInt(2, 5);
-    } else if (level <= 4) {
-      divisor = pick([2, 3, 4, 5, 10]);
-      quotient = randInt(2, 8);
-    } else if (level <= 6) {
-      divisor = pick([3, 4, 5, 6, 7]);
-      quotient = randInt(2, 9);
-    } else if (level <= 8) {
-      divisor = randInt(2, 9);
-      quotient = randInt(2, 10);
-    } else if (level <= 10) {
-      divisor = randInt(3, 10);
-      quotient = randInt(3, 10);
+      quotient = randInt(1, Math.min(5, 3 + Math.floor(prog / 3)));
+    } else if (tier === 1) {
+      // גיל 6–7: חילוק ב-2, 3, 5
+      divisor = pick(prog < 4 ? [2, 3, 5] : [2, 3, 4, 5, 10]);
+      quotient = randInt(2, Math.min(7, 4 + Math.floor(prog / 2)));
+    } else if (tier === 2) {
+      // גיל 8–9: חילוק מתוך לוח הכפל עד 10
+      divisor = randInt(2 + Math.floor(prog / 3), Math.min(10, 6 + Math.floor(prog / 2)));
+      quotient = randInt(2, Math.min(10, 7 + Math.floor(prog / 3)));
+    } else if (tier === 3) {
+      // גיל 10–12: חילוק עד 144
+      divisor = randInt(4, 12);
+      quotient = randInt(4, Math.min(14, 10 + Math.floor(prog / 2)));
+    } else if (tier === 4) {
+      // גיל 13–17: חילוק מדויק גדול
+      divisor = randInt(6, 15);
+      quotient = randInt(7, 16 + Math.floor(prog / 2));
     } else {
-      divisor = randInt(3, 12);
-      quotient = randInt(4, 12);
+      // גיל 18–50: חילוק מאתגר למבוגרים (מדויק, בלי שארית!)
+      divisor = randInt(8 + Math.floor(prog / 2), 18 + Math.floor(prog / 2));
+      quotient = randInt(9 + Math.floor(prog / 2), 22 + prog);
     }
+
     const dividend = divisor * quotient;
     const hint = `כמה קבוצות שוות של ${divisor} נכנסות בתוך ${dividend}? (חשוב: ${divisor} × ? = ${dividend})`;
     return { a: dividend, b: divisor, symbol: "÷", answer: quotient, hint, op: "div" };
@@ -550,19 +569,19 @@ window.MATH_DATA = (() => {
 
   function buildChoices(answer, op) {
     const choices = new Set([answer]);
-    const spread = answer <= 12 ? 4 : answer <= 35 ? 8 : 14;
+    const spread = answer <= 12 ? 4 : answer <= 40 ? 9 : Math.max(14, Math.round(answer * 0.14));
     let attempts = 0;
 
     while (choices.size < 4 && attempts < 70) {
       attempts++;
       let candidate;
       if (op === "div") {
-        candidate = answer + pick([-3, -2, -1, 1, 2, 3, 4]);
+        candidate = answer + pick([-4, -3, -2, -1, 1, 2, 3, 4]);
       } else if (op === "mul") {
-        const smartMul = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 10, -10];
+        const smartMul = [-12, -10, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 10, 12];
         candidate = answer + pick(smartMul);
       } else {
-        const smartOffsets = [-10, -3, -2, -1, 1, 2, 3, 10];
+        const smartOffsets = [-20, -10, -3, -2, -1, 1, 2, 3, 10, 20];
         const delta = Math.random() < 0.65 ? pick(smartOffsets) : randInt(-spread, spread);
         candidate = answer + delta;
       }
@@ -579,13 +598,12 @@ window.MATH_DATA = (() => {
   }
 
   function generateQuestion(operation, stageLevel, age = 8) {
-    const level = getEffectiveLevel(stageLevel, age);
     const actualOp = operation === "mix" ? pick(["add", "sub", "mul", "div"]) : operation;
     let q;
-    if (actualOp === "add") q = makeAddition(level);
-    else if (actualOp === "sub") q = makeSubtraction(level);
-    else if (actualOp === "mul") q = makeMultiplication(level);
-    else q = makeDivision(level);
+    if (actualOp === "add") q = makeAddition(stageLevel, age);
+    else if (actualOp === "sub") q = makeSubtraction(stageLevel, age);
+    else if (actualOp === "mul") q = makeMultiplication(stageLevel, age);
+    else q = makeDivision(stageLevel, age);
 
     return {
       ...q,
@@ -601,6 +619,7 @@ window.MATH_DATA = (() => {
     opMeta,
     creatures,
     airships,
+    getAgeTier,
     getWorld,
     renderCreatureSVG,
     renderAirshipSVG,
