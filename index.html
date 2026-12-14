@@ -30,6 +30,10 @@
       </div>
 
       <div class="hud-stats">
+        <button id="ageBadgeBtn" class="stat-chip age-chip" type="button" title="שינוי גיל או התחלה מחדש">
+          <span class="stat-icon">🎂</span>
+          <span id="ageBadgeText">גיל -</span>
+        </button>
         <div class="stat-chip coins-chip" title="מטבעות לקניית ספינות אוויר ויצורים">
           <span class="stat-icon">🪙</span>
           <span id="coinsCount">0</span>
@@ -99,6 +103,9 @@
           <div id="travelShip" class="travel-ship"></div>
           <div id="travelCaption" class="travel-caption">טסים לעולם הבא...</div>
         </div>
+
+        <!-- הודעה קופצת קצרה (למשל כשהעולם הבא עדיין נעול) -->
+        <div id="mapToast" class="map-toast hidden" role="status" aria-live="polite"></div>
       </div>
 
       <!-- סרגל תחתון: פרטי השלב הנבחר וכפתור יציאה להרפתקה -->
@@ -228,6 +235,27 @@
         <div id="creatureGrid" class="shop-grid"></div>
       </div>
     </div>
+
+    <!-- מסך פתיחה לפני המשחק: בחירת גיל בלחיצה על מספר -->
+    <section id="welcomeAgeScreen" class="welcome-age-screen hidden" aria-label="בחירת גיל">
+      <div class="welcome-age-card">
+        <div id="welcomeHeroesArt" class="welcome-heroes-art"></div>
+        <h2 class="welcome-age-title">מה הגיל שלכם?</h2>
+        <p class="welcome-age-sub">לחצו על המספר של הגיל שלכם כדי להתאים את התרגילים ולהתחיל את ההרפתקה!</p>
+        <div id="ageButtonsGrid" class="age-buttons-grid">
+          <button type="button" class="age-num-btn" data-age="5">5</button>
+          <button type="button" class="age-num-btn" data-age="6">6</button>
+          <button type="button" class="age-num-btn" data-age="7">7</button>
+          <button type="button" class="age-num-btn" data-age="8">8</button>
+          <button type="button" class="age-num-btn" data-age="9">9</button>
+          <button type="button" class="age-num-btn" data-age="10">10</button>
+          <button type="button" class="age-num-btn" data-age="11">11</button>
+          <button type="button" class="age-num-btn" data-age="12">12</button>
+        </div>
+        <button id="welcomeResetBtn" class="welcome-reset-btn hidden" type="button">🔄 אפס משחק והתחל מאפס</button>
+        <button id="welcomeCloseBtn" class="ghost-btn welcome-close-btn hidden" type="button">חזרה למשחק</button>
+      </div>
+    </section>
 
     <!-- מפת העולמות האינסופית -->
     <div id="worldsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">

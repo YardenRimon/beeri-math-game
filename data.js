@@ -1,7 +1,6 @@
 // מנוע נתונים: 100 שלבים בכל עולם, עולמות אינסופיים בסגנון עשר אצבעות, יצורים, ספינות אוויר ו-4 פעולות חשבון רגילות (ללא מאונך)
 window.MATH_DATA = (() => {
-  const storageKey = "beeri_math_adventure_v4";
-  const legacyStorageKey = "beeri_math_adventure_v3";
+  const storageKey = "beeri_math_adventure_v5";
   const STAGES_PER_WORLD = 100;
 
   // 8 סגנונות עולם (ביומות) שמהם נוצרים אינסוף עולמות ייחודיים
@@ -399,21 +398,34 @@ window.MATH_DATA = (() => {
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
+  // התאמת רמת התרגילים לגיל שנבחר במסך הפתיחה (עדיין תרגילים רגילים בלבד, בלי מאונך!)
+  function getEffectiveLevel(stageLevel, age) {
+    const a = Number(age) || 8;
+    let offset = 0;
+    if (a <= 6) offset = -2;
+    else if (a === 7) offset = -1;
+    else if (a === 8) offset = 0;
+    else if (a === 9) offset = 1;
+    else if (a === 10) offset = 2;
+    else offset = 3;
+    return Math.max(1, Math.min(12, stageLevel + offset));
+  }
+
   // 1. חיבור רגיל בלבד (אופקי, ללא מאונך)
   function makeAddition(level) {
     let a, b;
     if (level <= 1) {
-      a = randInt(1, 7);
+      a = randInt(1, 5);
       b = randInt(1, 10 - a);
     } else if (level === 2) {
-      a = randInt(4, 14);
-      b = randInt(2, 20 - a);
+      a = randInt(3, 12);
+      b = randInt(2, 18 - a);
     } else if (level <= 4) {
       if (Math.random() < 0.45) {
         a = randInt(1, 6) * 10;
         b = randInt(1, 3) * 10;
       } else {
-        a = randInt(11, 28);
+        a = randInt(10, 26);
         b = randInt(2, 9);
       }
     } else if (level <= 6) {
@@ -422,9 +434,12 @@ window.MATH_DATA = (() => {
     } else if (level <= 8) {
       a = randInt(20, 68);
       b = randInt(8, 28);
+    } else if (level <= 10) {
+      a = randInt(28, 88);
+      b = randInt(11, 38);
     } else {
-      a = randInt(25, 85);
-      b = randInt(9, 35);
+      a = randInt(45, 125);
+      b = randInt(15, 65);
     }
     const answer = a + b;
     const hint = b <= 10
@@ -440,14 +455,14 @@ window.MATH_DATA = (() => {
       a = randInt(3, 10);
       b = randInt(1, a - 1);
     } else if (level === 2) {
-      a = randInt(8, 20);
-      b = randInt(2, Math.min(10, a - 1));
+      a = randInt(7, 18);
+      b = randInt(2, Math.min(9, a - 1));
     } else if (level <= 4) {
       if (Math.random() < 0.45) {
         a = randInt(3, 9) * 10;
         b = randInt(1, Math.floor(a / 10) - 1) * 10;
       } else {
-        a = randInt(15, 36);
+        a = randInt(14, 34);
         b = randInt(3, 9);
       }
     } else if (level <= 6) {
@@ -456,9 +471,12 @@ window.MATH_DATA = (() => {
     } else if (level <= 8) {
       a = randInt(35, 92);
       b = randInt(8, 28);
+    } else if (level <= 10) {
+      a = randInt(45, 110);
+      b = randInt(12, 38);
     } else {
-      a = randInt(40, 100);
-      b = randInt(9, 35);
+      a = randInt(70, 160);
+      b = randInt(18, 55);
     }
     const answer = a - b;
     const hint = b <= 10
@@ -471,23 +489,26 @@ window.MATH_DATA = (() => {
   function makeMultiplication(level) {
     let a, b;
     if (level <= 1) {
-      a = pick([2, 5]);
+      a = pick([1, 2]);
       b = randInt(1, 5);
     } else if (level === 2) {
-      a = pick([2, 3, 5, 10]);
-      b = randInt(2, 6);
+      a = pick([2, 3, 5]);
+      b = randInt(2, 5);
     } else if (level <= 4) {
       a = pick([2, 3, 4, 5, 10]);
-      b = randInt(2, 9);
+      b = randInt(2, 8);
     } else if (level <= 6) {
       a = pick([3, 4, 5, 6, 7]);
       b = randInt(2, 9);
     } else if (level <= 8) {
       a = randInt(3, 9);
       b = randInt(3, 10);
-    } else {
+    } else if (level <= 10) {
       a = randInt(4, 10);
       b = randInt(4, 10);
+    } else {
+      a = randInt(4, 12);
+      b = randInt(4, 12);
     }
     if (Math.random() < 0.5) [a, b] = [b, a];
     const answer = a * b;
@@ -501,11 +522,11 @@ window.MATH_DATA = (() => {
   function makeDivision(level) {
     let divisor, quotient;
     if (level <= 1) {
-      divisor = pick([2, 5]);
+      divisor = 2;
       quotient = randInt(1, 5);
     } else if (level === 2) {
       divisor = pick([2, 3, 5]);
-      quotient = randInt(2, 6);
+      quotient = randInt(2, 5);
     } else if (level <= 4) {
       divisor = pick([2, 3, 4, 5, 10]);
       quotient = randInt(2, 8);
@@ -515,9 +536,12 @@ window.MATH_DATA = (() => {
     } else if (level <= 8) {
       divisor = randInt(2, 9);
       quotient = randInt(2, 10);
-    } else {
+    } else if (level <= 10) {
       divisor = randInt(3, 10);
       quotient = randInt(3, 10);
+    } else {
+      divisor = randInt(3, 12);
+      quotient = randInt(4, 12);
     }
     const dividend = divisor * quotient;
     const hint = `כמה קבוצות שוות של ${divisor} נכנסות בתוך ${dividend}? (חשוב: ${divisor} × ? = ${dividend})`;
@@ -554,7 +578,8 @@ window.MATH_DATA = (() => {
     return Array.from(choices).sort(() => Math.random() - 0.5);
   }
 
-  function generateQuestion(operation, level) {
+  function generateQuestion(operation, stageLevel, age = 8) {
+    const level = getEffectiveLevel(stageLevel, age);
     const actualOp = operation === "mix" ? pick(["add", "sub", "mul", "div"]) : operation;
     let q;
     if (actualOp === "add") q = makeAddition(level);
@@ -571,7 +596,6 @@ window.MATH_DATA = (() => {
 
   return {
     storageKey,
-    legacyStorageKey,
     STAGES_PER_WORLD,
     biomes,
     opMeta,

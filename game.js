@@ -9,9 +9,9 @@
   const BOTTOM_PAD = 110;
 
   const defaultState = {
-    coins: 25,
+    age: null, // נבחר במסך הפתיחה לפני שרואים את המשחק
+    coins: 0,  // איפוס מלא — כל השחקנים מתחילים מאפס!
     currentWorld: 1,
-    highestUnlockedWorld: 1, // צריך להשלים 100 שלבים כדי לפתוח ולעבור לעולם הבא!
     selectedStageByWorld: {},
     stageStars: {}, // key: "w-s" => 1..3
     ownedCreatures: ["fluffy", "bloopy", "chilli"],
@@ -24,6 +24,7 @@
 
   let state = loadState();
   let activeRun = null;
+  let toastTimer = null;
 
   const els = {
     prevWorldBtn: document.getElementById("prevWorldBtn"),
@@ -36,6 +37,13 @@
     coinsCount: document.getElementById("coinsCount"),
     starsCount: document.getElementById("starsCount"),
     soundToggle: document.getElementById("soundToggle"),
+    ageBadgeBtn: document.getElementById("ageBadgeBtn"),
+    ageBadgeText: document.getElementById("ageBadgeText"),
+    mapToast: document.getElementById("mapToast"),
+    welcomeAgeScreen: document.getElementById("welcomeAgeScreen"),
+    welcomeHeroesArt: document.getElementById("welcomeHeroesArt"),
+    welcomeResetBtn: document.getElementById("welcomeResetBtn"),
+    welcomeCloseBtn: document.getElementById("welcomeCloseBtn"),
 
     openAirshipBtn: document.getElementById("openAirshipBtn"),
     openCreatureBtn: document.getElementById("openCreatureBtn"),
@@ -114,33 +122,16 @@
   function loadState() {
     try {
       const raw = localStorage.getItem(DATA.storageKey);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredCloneSafe(defaultState),
-          ...parsed,
-          selectedStageByWorld: { ...(parsed.selectedStageByWorld || {}) },
-          stageStars: { ...(parsed.stageStars || {}) },
-          ownedCreatures: Array.isArray(parsed.ownedCreatures) ? parsed.ownedCreatures : [...defaultState.ownedCreatures],
-          ownedAirships: Array.isArray(parsed.ownedAirships) ? parsed.ownedAirships : [...defaultState.ownedAirships]
-        };
-      }
-      // שימור מטבעות, יצורים וספינות אוויר מגרסה קודמת אם קיימת
-      const legacyRaw = localStorage.getItem(DATA.legacyStorageKey);
-      if (legacyRaw) {
-        const old = JSON.parse(legacyRaw);
-        return {
-          ...structuredCloneSafe(defaultState),
-          coins: Math.max(defaultState.coins, Number(old.coins) || 0),
-          ownedCreatures: Array.isArray(old.ownedCreatures) ? old.ownedCreatures : [...defaultState.ownedCreatures],
-          selectedCreature: old.selectedCreature || defaultState.selectedCreature,
-          ownedAirships: Array.isArray(old.ownedAirships) ? old.ownedAirships : [...defaultState.ownedAirships],
-          selectedAirship: old.selectedAirship || defaultState.selectedAirship,
-          sound: typeof old.sound === "boolean" ? old.sound : true,
-          inputMode: old.inputMode || "choices"
-        };
-      }
-      return structuredCloneSafe(defaultState);
+      if (!raw) return structuredCloneSafe(defaultState);
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredCloneSafe(defaultState),
+        ...parsed,
+        selectedStageByWorld: { ...(parsed.selectedStageByWorld || {}) },
+        stageStars: { ...(parsed.stageStars || {}) },
+        ownedCreatures: Array.isArray(parsed.ownedCreatures) ? parsed.ownedCreatures : [...defaultState.ownedCreatures],
+        ownedAirships: Array.isArray(parsed.ownedAirships) ? parsed.ownedAirships : [...defaultState.ownedAirships]
+      };
     } catch {
       return structuredCloneSafe(defaultState);
     }
@@ -178,8 +169,26 @@
     return Object.values(state.stageStars).reduce((sum, n) => sum + (Number(n) || 0), 0);
   }
 
+  // נעילה מוחלטת: העולם הבא נפתח רק אחרי סיום שלב 100 של העולם הנוכחי!
+  function getHighestUnlockedWorld() {
+    let w = 1;
+    while (getStageStars(w, STAGES_PER_WORLD) > 0) {
+      w++;
+    }
+    return w;
+  }
+
+  function showMapToast(text) {
+    els.mapToast.textContent = text;
+    els.mapToast.classList.remove("hidden");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      els.mapToast.classList.add("hidden");
+    }, 2800);
+  }
+
   function isStageUnlocked(worldNum, stageId) {
-    if (worldNum > state.highestUnlockedWorld) return false;
+    if (worldNum > getHighestUnlockedWorld()) return false;
     if (stageId === 1) return true;
     return getStageStars(worldNum, stageId - 1) > 0;
   }
@@ -392,11 +401,17 @@
 
   // ========== ציור מפת 100 השלבים ==========
   function renderMap(autoScrollMode = "none") {
+    const highestUnlocked = getHighestUnlockedWorld();
+    if (state.currentWorld > highestUnlocked) {
+      state.currentWorld = highestUnlocked;
+      saveState();
+    }
+
     const world = DATA.getWorld(state.currentWorld);
     const nextWorld = DATA.getWorld(world.number + 1);
     const selectedStageId = getSelectedStage(world.number);
     const completedCount = getWorldCompletedCount(world.number);
-    const nextWorldUnlocked = world.number < state.highestUnlockedWorld;
+    const nextWorldUnlocked = world.number < highestUnlocked;
 
     // עדכון HUD עליון
     els.worldEmoji.textContent = world.emoji;
@@ -405,12 +420,14 @@
     els.worldOpBadge.style.background = world.biome.badgeColor;
     els.worldStageProgress.textContent = `שלב ${Math.min(completedCount + 1, STAGES_PER_WORLD)}/${STAGES_PER_WORLD}`;
     els.worldStarsProgress.textContent = `${getWorldTotalStars(world.number)}/${STAGES_PER_WORLD * 3} ⭐`;
+    els.ageBadgeText.textContent = state.age ? `גיל ${state.age}` : "גיל";
 
     els.prevWorldBtn.disabled = world.number <= 1;
-    els.nextWorldBtn.disabled = !nextWorldUnlocked;
+    els.nextWorldBtn.classList.toggle("locked-nav", !nextWorldUnlocked);
+    els.nextWorldBtn.textContent = nextWorldUnlocked ? "▶" : "🔒";
     els.nextWorldBtn.title = nextWorldUnlocked
       ? `עבור אל ${nextWorld.name}`
-      : `השלם את שלב 100 כדי לעבור אל ${nextWorld.shortName}!`;
+      : `אי אפשר לעבור עדיין — סיים את שלב 100 כדי לפתוח את ${nextWorld.shortName}!`;
 
     els.coinsCount.textContent = state.coins;
     els.starsCount.textContent = getAllStars();
@@ -555,9 +572,17 @@
     }
   }
 
-  // מעבר בין עולמות עם אנימציית טיסת ספינת אוויר
+  // מעבר בין עולמות — רק לעולמות שבאמת נפתחו אחרי סיום שלב 100!
   function travelToWorld(targetWorldNumber) {
-    if (targetWorldNumber < 1 || targetWorldNumber > state.highestUnlockedWorld) return;
+    const highestUnlocked = getHighestUnlockedWorld();
+    if (targetWorldNumber < 1) return;
+    if (targetWorldNumber > highestUnlocked) {
+      SFX.error();
+      const currW = DATA.getWorld(state.currentWorld);
+      const nextW = DATA.getWorld(state.currentWorld + 1);
+      showMapToast(`🔒 סיים את שלב 100 ב${currW.shortName} כדי לעבור אל ${nextW.shortName}!`);
+      return;
+    }
     if (targetWorldNumber === state.currentWorld) return;
 
     const targetWorld = DATA.getWorld(targetWorldNumber);
@@ -642,7 +667,7 @@
     const { stage, index } = activeRun;
     activeRun.locked = false;
     activeRun.typedValue = "";
-    activeRun.currentQ = DATA.generateQuestion(stage.operation, stage.level);
+    activeRun.currentQ = DATA.generateQuestion(stage.operation, stage.level, state.age);
 
     renderHeartsAndStreak();
     renderTrack();
@@ -762,11 +787,6 @@
 
       if (stage.id < STAGES_PER_WORLD) {
         state.selectedStageByWorld[world.number] = stage.id + 1;
-      }
-
-      // מעבר לעולם הבא בדיוק בסיום שלב 100!
-      if (stage.isFinalBoss && world.number >= state.highestUnlockedWorld) {
-        state.highestUnlockedWorld = world.number + 1;
       }
 
       saveState();
@@ -952,14 +972,15 @@
   function openWorldsModal() {
     SFX.click();
     els.worldsGrid.innerHTML = "";
-    const showUpTo = state.highestUnlockedWorld + 3;
+    const highestUnlocked = getHighestUnlockedWorld();
+    const showUpTo = highestUnlocked + 3;
 
     for (let num = 1; num <= showUpTo; num++) {
       const w = DATA.getWorld(num);
-      const unlocked = num <= state.highestUnlockedWorld;
+      const unlocked = num <= highestUnlocked;
       const isCurrent = num === state.currentWorld;
       const completed = getWorldCompletedCount(num);
-      const isNextUp = num === state.highestUnlockedWorld + 1;
+      const isNextUp = num === highestUnlocked + 1;
 
       const card = document.createElement("button");
       card.type = "button";
@@ -973,21 +994,49 @@
         <div class="world-card-meta">
           ${unlocked
             ? `⭐ ${getWorldTotalStars(num)}/${STAGES_PER_WORLD * 3} • + − × ÷`
-            : (isNextUp ? `העולם הבא! השלם שלב 100 בעולם ${num - 1}` : `נפתח אחרי עולם ${num - 1}`)}
+            : (isNextUp ? `העולם הבא! סיים את שלב 100 בעולם ${num - 1}` : `נעול — סיים קודם את עולם ${num - 1}`)}
         </div>
       `;
 
-      if (unlocked) {
-        card.addEventListener("click", () => {
-          els.worldsModal.classList.add("hidden");
-          travelToWorld(num);
-        });
-      }
+      card.addEventListener("click", () => {
+        if (!unlocked) {
+          SFX.error();
+          showMapToast(`🔒 סיים את כל 100 השלבים בעולם ${num - 1} כדי לפתוח את ${w.shortName}!`);
+          return;
+        }
+        els.worldsModal.classList.add("hidden");
+        travelToWorld(num);
+      });
 
       els.worldsGrid.appendChild(card);
     }
 
     els.worldsModal.classList.remove("hidden");
+  }
+
+  // ========== מסך פתיחה לבחירת גיל ==========
+  function openWelcomeAgeScreen(allowClose = false) {
+    els.welcomeHeroesArt.innerHTML =
+      DATA.renderCreatureSVG("fluffy", 62) +
+      DATA.renderAirshipSVG(state.selectedAirship, 76) +
+      DATA.renderCreatureSVG("bloopy", 62);
+
+    document.querySelectorAll(".age-num-btn").forEach((btn) => {
+      const btnAge = Number(btn.dataset.age);
+      btn.classList.toggle("current-age", state.age === btnAge);
+    });
+
+    els.welcomeResetBtn.classList.toggle("hidden", !allowClose);
+    els.welcomeCloseBtn.classList.toggle("hidden", !allowClose);
+    els.welcomeAgeScreen.classList.remove("hidden");
+  }
+
+  function resetAllProgress() {
+    SFX.click();
+    state = structuredCloneSafe(defaultState);
+    saveState();
+    renderMap("instant");
+    openWelcomeAgeScreen(false);
   }
 
   // ========== אירועים ==========
@@ -1079,7 +1128,7 @@
       const nextStage = world.stages[stage.id]; // stage.id is 1-based, index = stage.id
       renderMap("instant");
       if (nextStage) startStage(world, nextStage);
-    } else if (world.number < state.highestUnlockedWorld) {
+    } else if (world.number < getHighestUnlockedWorld()) {
       renderMap("instant");
       travelToWorld(world.number + 1);
     } else {
@@ -1116,7 +1165,36 @@
     });
   });
 
+  // כפתורי מסך בחירת הגיל
+  document.querySelectorAll(".age-num-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const chosenAge = Number(btn.dataset.age);
+      state.age = chosenAge;
+      saveState();
+      SFX.buy();
+      els.welcomeAgeScreen.classList.add("hidden");
+      renderMap("instant");
+    });
+  });
+
+  els.ageBadgeBtn.addEventListener("click", () => {
+    SFX.click();
+    openWelcomeAgeScreen(true);
+  });
+
+  els.welcomeCloseBtn.addEventListener("click", () => {
+    SFX.click();
+    els.welcomeAgeScreen.classList.add("hidden");
+  });
+
+  els.welcomeResetBtn.addEventListener("click", () => {
+    resetAllProgress();
+  });
+
   // אתחול
   SFX.setEnabled(state.sound);
   renderMap("instant");
+  if (!state.age) {
+    openWelcomeAgeScreen(false);
+  }
 })();
