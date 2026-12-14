@@ -121,6 +121,10 @@
 
   function loadState() {
     try {
+      // מחיקת שמירות ישנות כדי להבטיח איפוס מלא מאפס לכל השחקנים
+      ["beeri_math_game_v1", "beeri_math_adventure_v2", "beeri_math_adventure_v3", "beeri_math_adventure_v4"].forEach((k) => {
+        try { localStorage.removeItem(k); } catch {}
+      });
       const raw = localStorage.getItem(DATA.storageKey);
       if (!raw) return structuredCloneSafe(defaultState);
       const parsed = JSON.parse(raw);
