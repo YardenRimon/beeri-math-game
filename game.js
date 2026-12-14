@@ -1,11 +1,17 @@
 (() => {
   const DATA = window.MATH_DATA;
   const SFX = window.SoundFX;
+  const STAGES_PER_WORLD = DATA.STAGES_PER_WORLD; // 100 שלבים בכל עולם!
+
+  // ממדים לגלילת מפת 100 השלבים
+  const HORIZON_TOP_SPACE = 325; // אזור ההצצה המאוירת לעולם הבא מעבר לשלב 100
+  const STAGE_STEP_Y = 74;       // רווח אנכי נוח בין כל שלב לשלב
+  const BOTTOM_PAD = 110;
 
   const defaultState = {
     coins: 25,
     currentWorld: 1,
-    highestUnlockedWorld: 4, // 4 העולמות הראשונים פתוחים מיד (חיבור, חיסור, חילוק, משולב) וממשיכים לאינסוף!
+    highestUnlockedWorld: 1, // צריך להשלים 100 שלבים כדי לפתוח ולעבור לעולם הבא!
     selectedStageByWorld: {},
     stageStars: {}, // key: "w-s" => 1..3
     ownedCreatures: ["fluffy", "bloopy", "chilli"],
@@ -13,7 +19,7 @@
     ownedAirships: ["balloon"],
     selectedAirship: "balloon",
     sound: true,
-    inputMode: "choices" // "choices" | "keypad"
+    inputMode: "choices"
   };
 
   let state = loadState();
@@ -25,7 +31,8 @@
     worldEmoji: document.getElementById("worldEmoji"),
     worldTitle: document.getElementById("worldTitle"),
     worldOpBadge: document.getElementById("worldOpBadge"),
-    worldProgressText: document.getElementById("worldProgressText"),
+    worldStageProgress: document.getElementById("worldStageProgress"),
+    worldStarsProgress: document.getElementById("worldStarsProgress"),
     coinsCount: document.getElementById("coinsCount"),
     starsCount: document.getElementById("starsCount"),
     soundToggle: document.getElementById("soundToggle"),
@@ -38,8 +45,15 @@
     airshipAffordableDot: document.getElementById("airshipAffordableDot"),
     creatureAffordableDot: document.getElementById("creatureAffordableDot"),
 
+    jumpToHeroBtn: document.getElementById("jumpToHeroBtn"),
+    peekNextWorldBtn: document.getElementById("peekNextWorldBtn"),
+
     islandBackdrop: document.getElementById("islandBackdrop"),
     floatingAirship: document.getElementById("floatingAirship"),
+    mapScrollArea: document.getElementById("mapScrollArea"),
+    mapCanvasInner: document.getElementById("mapCanvasInner"),
+    nextWorldHorizon: document.getElementById("nextWorldHorizon"),
+    decorLayer: document.getElementById("decorLayer"),
     pathSvg: document.getElementById("pathSvg"),
     stageNodesLayer: document.getElementById("stageNodesLayer"),
     travelOverlay: document.getElementById("travelOverlay"),
@@ -76,7 +90,7 @@
     resultStars: document.getElementById("resultStars"),
     resultText: document.getElementById("resultText"),
     resultCoinsPill: document.getElementById("resultCoinsPill"),
-    resultUnlockNote: document.getElementById("resultUnlockNote"),
+    resultNextWorldPreview: document.getElementById("resultNextWorldPreview"),
     resultNextBtn: document.getElementById("resultNextBtn"),
     resultRetryBtn: document.getElementById("resultRetryBtn"),
     resultMapBtn: document.getElementById("resultMapBtn"),
@@ -93,26 +107,43 @@
     worldsGrid: document.getElementById("worldsGrid")
   };
 
+  function structuredCloneSafe(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(DATA.storageKey);
-      if (!raw) return structuredCloneSafe(defaultState);
-      const parsed = JSON.parse(raw);
-      return {
-        ...structuredCloneSafe(defaultState),
-        ...parsed,
-        selectedStageByWorld: { ...(parsed.selectedStageByWorld || {}) },
-        stageStars: { ...(parsed.stageStars || {}) },
-        ownedCreatures: Array.isArray(parsed.ownedCreatures) ? parsed.ownedCreatures : [...defaultState.ownedCreatures],
-        ownedAirships: Array.isArray(parsed.ownedAirships) ? parsed.ownedAirships : [...defaultState.ownedAirships]
-      };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredCloneSafe(defaultState),
+          ...parsed,
+          selectedStageByWorld: { ...(parsed.selectedStageByWorld || {}) },
+          stageStars: { ...(parsed.stageStars || {}) },
+          ownedCreatures: Array.isArray(parsed.ownedCreatures) ? parsed.ownedCreatures : [...defaultState.ownedCreatures],
+          ownedAirships: Array.isArray(parsed.ownedAirships) ? parsed.ownedAirships : [...defaultState.ownedAirships]
+        };
+      }
+      // שימור מטבעות, יצורים וספינות אוויר מגרסה קודמת אם קיימת
+      const legacyRaw = localStorage.getItem(DATA.legacyStorageKey);
+      if (legacyRaw) {
+        const old = JSON.parse(legacyRaw);
+        return {
+          ...structuredCloneSafe(defaultState),
+          coins: Math.max(defaultState.coins, Number(old.coins) || 0),
+          ownedCreatures: Array.isArray(old.ownedCreatures) ? old.ownedCreatures : [...defaultState.ownedCreatures],
+          selectedCreature: old.selectedCreature || defaultState.selectedCreature,
+          ownedAirships: Array.isArray(old.ownedAirships) ? old.ownedAirships : [...defaultState.ownedAirships],
+          selectedAirship: old.selectedAirship || defaultState.selectedAirship,
+          sound: typeof old.sound === "boolean" ? old.sound : true,
+          inputMode: old.inputMode || "choices"
+        };
+      }
+      return structuredCloneSafe(defaultState);
     } catch {
       return structuredCloneSafe(defaultState);
     }
-  }
-
-  function structuredCloneSafe(obj) {
-    return JSON.parse(JSON.stringify(obj));
   }
 
   function saveState() {
@@ -127,9 +158,17 @@
     return state.stageStars[`${worldNum}-${stageId}`] || 0;
   }
 
+  function getWorldCompletedCount(worldNum) {
+    let count = 0;
+    for (let s = 1; s <= STAGES_PER_WORLD; s++) {
+      if (getStageStars(worldNum, s) > 0) count++;
+    }
+    return count;
+  }
+
   function getWorldTotalStars(worldNum) {
     let total = 0;
-    for (let s = 1; s <= 7; s++) {
+    for (let s = 1; s <= STAGES_PER_WORLD; s++) {
       total += getStageStars(worldNum, s);
     }
     return total;
@@ -147,7 +186,7 @@
 
   function getHighestUnlockedStageInWorld(worldNum) {
     let highest = 1;
-    for (let s = 1; s <= 7; s++) {
+    for (let s = 1; s <= STAGES_PER_WORLD; s++) {
       if (isStageUnlocked(worldNum, s)) highest = s;
     }
     return highest;
@@ -159,13 +198,36 @@
     return getHighestUnlockedStageInWorld(worldNum);
   }
 
-  // ========== ציור נוף האי הייחודי לכל ביומה בסגנון עשר אצבעות ==========
-  function buildIslandBackdropSVG(world) {
+  // מיקום Y בפיקסלים של כל שלב (שלב 1 למטה, שלב 100 למעלה ממש מתחת להצצה לעולם הבא)
+  function getStageY(stageId) {
+    return HORIZON_TOP_SPACE + 60 + (STAGES_PER_WORLD - stageId) * STAGE_STEP_Y;
+  }
+
+  // ========== ציור נוף SVG מצויר לכל ביומה (כולל עולם הדרקונים!) ==========
+  function buildBiomeSceneSVG(world, compact = false) {
     const b = world.biome;
-    const gid = `w${world.number}`;
+    const gid = `${compact ? "prev" : "bg"}-w${world.number}`;
     let decor = "";
 
-    if (b.id === "jungle") {
+    if (b.id === "dragons") {
+      decor = `
+        <polygon points="110,410 245,175 385,410" fill="#4c1d95"/>
+        <polygon points="620,410 770,145 920,410" fill="#581c87"/>
+        <polygon points="735,205 770,145 805,205 785,192 770,210 755,192" fill="#fb923c"/>
+        <path d="M770 205 Q745 270 785 340" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+        <!-- דרקונים מעופפים בשמיים -->
+        <g class="drift-slow">
+          <text x="230" y="155" font-size="${compact ? 58 : 48}">🐉</text>
+          <text x="615" y="135" font-size="${compact ? 52 : 42}">🐲</text>
+          <text x="445" y="108" font-size="${compact ? 38 : 32}">🔥</text>
+        </g>
+        <text x="155" y="345" font-size="${compact ? 42 : 34}">🏰</text>
+        <text x="830" y="350" font-size="${compact ? 42 : 34}">💎</text>
+        <g class="bubble-rise" fill="#fde047">
+          <circle cx="340" cy="120" r="5"/><circle cx="540" cy="90" r="6"/><circle cx="710" cy="110" r="5"/>
+        </g>
+      `;
+    } else if (b.id === "jungle") {
       decor = `
         <g class="drift-slow" opacity="0.88">
           <ellipse cx="180" cy="95" rx="68" ry="24" fill="#ffffff"/>
@@ -173,21 +235,19 @@
           <ellipse cx="760" cy="110" rx="72" ry="24" fill="#ffffff"/>
           <ellipse cx="805" cy="98" rx="44" ry="20" fill="#ffffff"/>
         </g>
-        <path d="M460 320 Q490 430 430 560 L515 560 Q555 430 510 320 Z" fill="#38bdf8" opacity="0.85"/>
         <g>
-          <rect x="170" y="340" width="16" height="65" rx="6" fill="#92400e"/>
-          <circle cx="178" cy="326" r="36" fill="#15803d"/>
-          <circle cx="152" cy="342" r="24" fill="#16a34a"/>
-          <circle cx="204" cy="342" r="24" fill="#22c55e"/>
+          <rect x="170" y="310" width="16" height="68" rx="6" fill="#92400e"/>
+          <circle cx="178" cy="296" r="36" fill="#15803d"/>
+          <circle cx="152" cy="312" r="24" fill="#16a34a"/>
+          <circle cx="204" cy="312" r="24" fill="#22c55e"/>
         </g>
         <g>
-          <rect x="785" y="290" width="16" height="72" rx="6" fill="#92400e"/>
-          <circle cx="793" cy="272" r="38" fill="#15803d"/>
-          <circle cx="766" cy="290" r="26" fill="#22c55e"/>
-          <circle cx="820" cy="292" r="25" fill="#16a34a"/>
+          <rect x="790" y="275" width="16" height="72" rx="6" fill="#92400e"/>
+          <circle cx="798" cy="258" r="38" fill="#15803d"/>
+          <circle cx="770" cy="275" r="26" fill="#22c55e"/>
+          <circle cx="825" cy="276" r="25" fill="#16a34a"/>
         </g>
-        <circle cx="275" cy="495" r="24" fill="#15803d"/>
-        <circle cx="705" cy="470" r="28" fill="#16a34a"/>
+        <text x="640" y="185" font-size="38">🦜</text>
       `;
     } else if (b.id === "ocean") {
       decor = `
@@ -197,57 +257,44 @@
           <circle cx="480" cy="120" r="10"/><circle cx="520" cy="85" r="6"/>
         </g>
         <path d="M130 510 Q145 430 128 380 Q152 430 164 510 Z" fill="#10b981"/>
-        <path d="M168 520 Q186 450 176 405 Q196 455 198 520 Z" fill="#34d399"/>
         <path d="M810 490 Q790 420 822 360 Q836 425 842 490 Z" fill="#f43f5e"/>
-        <path d="M760 510 Q745 450 772 410 Q785 455 788 510 Z" fill="#fb7185"/>
-        <text x="235" y="210" font-size="38">🐠</text>
-        <text x="690" y="220" font-size="36">🐟</text>
-        <text x="840" y="340" font-size="40">🐚</text>
+        <text x="235" y="195" font-size="42">🐠</text>
+        <text x="690" y="205" font-size="40">🐙</text>
+        <text x="480" y="255" font-size="36">🐢</text>
       `;
     } else if (b.id === "volcano") {
       decor = `
-        <polygon points="710,275 815,90 925,275" fill="#44403c"/>
-        <polygon points="782,148 815,90 848,148 830,136 815,152 800,136" fill="#f97316"/>
-        <path d="M812 146 Q780 220 822 290 Q790 360 835 450" fill="none" stroke="#fb923c" stroke-width="14" stroke-linecap="round"/>
+        <polygon points="710,335 815,120 925,335" fill="#44403c"/>
+        <polygon points="782,185 815,120 848,185 830,172 815,190 800,172" fill="#f97316"/>
         <g class="bubble-rise" fill="#fde047">
-          <circle cx="800" cy="70" r="6"/><circle cx="830" cy="54" r="5"/>
-          <circle cx="200" cy="130" r="5"/><circle cx="620" cy="110" r="6"/>
+          <circle cx="800" cy="95" r="6"/><circle cx="830" cy="75" r="5"/>
+          <circle cx="200" cy="140" r="5"/><circle cx="620" cy="120" r="6"/>
         </g>
-        <polygon points="155,460 175,390 198,460" fill="#a855f7" stroke="#e9d5ff" stroke-width="3"/>
-        <polygon points="190,475 208,425 224,475" fill="#c084fc"/>
+        <polygon points="155,410 175,340 198,410" fill="#a855f7" stroke="#e9d5ff" stroke-width="3"/>
       `;
     } else if (b.id === "sky") {
       decor = `
-        <path d="M180 340 A320 240 0 0 1 820 340" fill="none" stroke="#f43f5e" stroke-width="14" opacity="0.5"/>
-        <path d="M196 340 A304 226 0 0 1 804 340" fill="none" stroke="#facc15" stroke-width="14" opacity="0.55"/>
-        <path d="M212 340 A288 212 0 0 1 788 340" fill="none" stroke="#38bdf8" stroke-width="14" opacity="0.55"/>
+        <path d="M180 340 A320 240 0 0 1 820 340" fill="none" stroke="#f43f5e" stroke-width="14" opacity="0.52"/>
+        <path d="M196 340 A304 226 0 0 1 804 340" fill="none" stroke="#facc15" stroke-width="14" opacity="0.56"/>
+        <path d="M212 340 A288 212 0 0 1 788 340" fill="none" stroke="#38bdf8" stroke-width="14" opacity="0.56"/>
         <g class="drift-slow" fill="#ffffff" opacity="0.92">
           <ellipse cx="160" cy="120" rx="70" ry="26"/><ellipse cx="205" cy="108" rx="48" ry="24"/>
           <ellipse cx="790" cy="130" rx="76" ry="28"/><ellipse cx="745" cy="115" rx="46" ry="24"/>
         </g>
-        <text x="120" y="210" font-size="28">✨</text>
-        <text x="850" y="200" font-size="28">⭐</text>
       `;
     } else if (b.id === "ice") {
       decor = `
-        <path d="M80 120 Q300 40 520 110 T940 90" fill="none" stroke="#34d399" stroke-width="22" opacity="0.32" stroke-linecap="round"/>
-        <path d="M110 148 Q350 75 560 135 T920 118" fill="none" stroke="#38bdf8" stroke-width="18" opacity="0.32" stroke-linecap="round"/>
-        <polygon points="120,350 205,190 290,350" fill="#e0f2fe"/>
-        <polygon points="205,190 290,350 235,350" fill="#bae6fd"/>
-        <polygon points="730,320 825,165 920,320" fill="#f0f9ff"/>
-        <g class="bubble-rise" fill="#ffffff">
-          <circle cx="250" cy="120" r="5"/><circle cx="480" cy="90" r="6"/><circle cx="710" cy="110" r="5"/>
-        </g>
+        <path d="M80 120 Q300 40 520 110 T940 90" fill="none" stroke="#34d399" stroke-width="22" opacity="0.34" stroke-linecap="round"/>
+        <polygon points="120,360 205,190 290,360" fill="#e0f2fe"/>
+        <polygon points="730,330 825,165 920,330" fill="#f0f9ff"/>
+        <text x="470" y="250" font-size="42">🐧</text>
       `;
     } else if (b.id === "desert") {
       decor = `
         <circle cx="820" cy="105" r="46" fill="#fef08a" opacity="0.9"/>
-        <polygon points="125,355 215,215 305,355" fill="#d97706"/>
-        <polygon points="215,215 305,355 230,355" fill="#b45309"/>
-        <polygon points="265,365 330,268 395,365" fill="#f59e0b"/>
-        <ellipse cx="770" cy="445" rx="68" ry="26" fill="#0ea5e9" stroke="#fde68a" stroke-width="6"/>
-        <rect x="815" y="345" width="12" height="65" rx="5" fill="#78350f"/>
-        <circle cx="821" cy="336" r="28" fill="#16a34a"/>
+        <polygon points="125,365 215,215 305,365" fill="#d97706"/>
+        <polygon points="265,375 330,268 395,375" fill="#f59e0b"/>
+        <text x="670" y="275" font-size="42">🐪</text>
       `;
     } else if (b.id === "mushroom") {
       decor = `
@@ -256,32 +303,28 @@
           <circle cx="650" cy="135" r="6"/><circle cx="840" cy="175" r="5"/>
         </g>
         <g>
-          <rect x="155" y="370" width="28" height="75" rx="10" fill="#fef3c7"/>
-          <path d="M110 375 C115 310, 225 310, 230 375 Z" fill="#ec4899"/>
-          <circle cx="145" cy="345" r="9" fill="#fbcfe8"/><circle cx="185" cy="338" r="11" fill="#fbcfe8"/>
+          <rect x="155" y="340" width="28" height="75" rx="10" fill="#fef3c7"/>
+          <path d="M110 345 C115 280, 225 280, 230 345 Z" fill="#ec4899"/>
         </g>
         <g>
-          <rect x="785" y="330" width="24" height="68" rx="9" fill="#fef3c7"/>
-          <path d="M745 335 C750 278, 845 278, 850 335 Z" fill="#a855f7"/>
-          <circle cx="780" cy="306" r="8" fill="#f3e8ff"/><circle cx="816" cy="312" r="9" fill="#f3e8ff"/>
+          <rect x="785" y="310" width="24" height="68" rx="9" fill="#fef3c7"/>
+          <path d="M745 315 C750 258, 845 258, 850 315 Z" fill="#a855f7"/>
         </g>
       `;
     } else {
-      // space
       decor = `
         <g fill="#ffffff">
           <circle cx="120" cy="70" r="3"/><circle cx="240" cy="110" r="2.5"/><circle cx="380" cy="60" r="3.5"/>
           <circle cx="540" cy="95" r="2.5"/><circle cx="720" cy="70" r="3"/><circle cx="890" cy="115" r="3.5"/>
-          <circle cx="160" cy="180" r="2"/><circle cx="840" cy="200" r="2.5"/>
         </g>
         <circle cx="805" cy="125" r="42" fill="#f59e0b"/>
         <ellipse cx="805" cy="125" rx="74" ry="15" fill="none" stroke="#fde047" stroke-width="6" transform="rotate(-16 805 125)"/>
-        <circle cx="215" cy="135" r="24" fill="#38bdf8" opacity="0.85"/>
+        <text x="230" y="210" font-size="44">🛸</text>
       `;
     }
 
     return `
-      <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
           <linearGradient id="sky-${gid}" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="${b.skyTop}"/>
@@ -299,80 +342,151 @@
           </linearGradient>
         </defs>
 
-        <!-- שמיים וים -->
-        <rect width="1000" height="600" fill="url(#sky-${gid})"/>
-        <rect y="365" width="1000" height="235" fill="url(#sea-${gid})"/>
-
-        <!-- גלי ים רכים -->
-        <path d="M0 415 Q80 400 160 415 T320 415 T480 415 T640 415 T800 415 T1000 415" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5"/>
-        <path d="M0 535 Q90 520 180 535 T360 535 T540 535 T720 535 T900 535 T1000 535" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="5"/>
-
-        <!-- האי המרכזי של ההרפתקה -->
-        <ellipse cx="505" cy="512" rx="450" ry="96" fill="rgba(15,23,42,0.2)"/>
-        <path d="M68 488 C72 340, 210 218, 410 198 C555 184, 700 112, 835 128 C932 140, 956 270, 922 440 C888 552, 650 562, 465 554 C250 546, 64 552, 68 488 Z"
-              fill="url(#land-${gid})" stroke="${b.islandDark}" stroke-width="8"/>
-        <path d="M135 450 C205 350, 355 295, 520 278 C660 264, 775 215, 868 232 C840 375, 675 495, 455 505 C280 512, 165 495, 135 450 Z"
-              fill="${b.islandLight}" opacity="0.32"/>
-
+        <rect width="1000" height="500" fill="url(#sky-${gid})"/>
+        <rect y="330" width="1000" height="170" fill="url(#sea-${gid})"/>
+        <path d="M0 375 Q80 360 160 375 T320 375 T480 375 T640 375 T800 375 T1000 375" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5"/>
+        <path d="M120 435 C155 320, 320 280, 500 280 C680 280, 845 320, 880 435 C830 485, 170 485, 120 435 Z"
+              fill="url(#land-${gid})" stroke="${b.islandDark}" stroke-width="7"/>
         ${decor}
       </svg>
     `;
   }
 
-  // ========== ציור מפת העולם והתחנות ==========
-  function renderMap() {
+  // כרטיס ההצצה לעולם הבא (עם כיתוב קטן מעל: "העולם הבא הוא <שם העולם>")
+  function buildNextWorldPreviewHTML(nextWorld, isUnlocked) {
+    return `
+      <div class="horizon-art-wrap">
+        ${buildBiomeSceneSVG(nextWorld, true)}
+        <div class="horizon-tag">✨ העולם הבא הוא ${nextWorld.shortName}</div>
+        <div class="horizon-ship-peek">${DATA.renderAirshipSVG(state.selectedAirship, 76)}</div>
+      </div>
+      <div class="horizon-body">
+        <h3 class="horizon-title">${nextWorld.emoji} ${nextWorld.name}</h3>
+        <p class="horizon-desc">
+          ${isUnlocked
+            ? `השער פתוח! טוס עם ספינת האוויר שלך אל ${nextWorld.shortName} לעוד 100 שלבים חדשים!`
+            : `סיים את שלב 100 בעולם הזה כדי לפתוח ולטוס אל ${nextWorld.shortName}!`}
+        </p>
+        <button type="button" class="horizon-fly-btn" data-fly-world="${nextWorld.number}" ${isUnlocked ? "" : "disabled"}>
+          ${isUnlocked ? `🎈 טוס עכשיו אל ${nextWorld.shortName}!` : `🔒 ממתין אחרי שלב 100`}
+        </button>
+      </div>
+    `;
+  }
+
+  // גלילה חלקה לשלב הנבחר (היצור) או להצצה לעולם הבא למעלה
+  function scrollToStage(stageId, instant = false) {
+    const targetY = getStageY(stageId);
+    const viewportH = els.mapScrollArea.clientHeight || 500;
+    const scrollTop = Math.max(0, targetY - viewportH * 0.56);
+    els.mapScrollArea.scrollTo({
+      top: scrollTop,
+      behavior: instant ? "auto" : "smooth"
+    });
+  }
+
+  function scrollToNextWorldPreview() {
+    SFX.click();
+    els.mapScrollArea.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // ========== ציור מפת 100 השלבים ==========
+  function renderMap(autoScrollMode = "none") {
     const world = DATA.getWorld(state.currentWorld);
+    const nextWorld = DATA.getWorld(world.number + 1);
     const selectedStageId = getSelectedStage(world.number);
+    const completedCount = getWorldCompletedCount(world.number);
+    const nextWorldUnlocked = world.number < state.highestUnlockedWorld;
 
     // עדכון HUD עליון
     els.worldEmoji.textContent = world.emoji;
     els.worldTitle.textContent = world.name;
-    els.worldOpBadge.textContent = world.operationLabel;
+    els.worldOpBadge.textContent = "+ − × ÷";
     els.worldOpBadge.style.background = world.biome.badgeColor;
-    els.worldProgressText.textContent = `${getWorldTotalStars(world.number)}/21 ⭐`;
+    els.worldStageProgress.textContent = `שלב ${Math.min(completedCount + 1, STAGES_PER_WORLD)}/${STAGES_PER_WORLD}`;
+    els.worldStarsProgress.textContent = `${getWorldTotalStars(world.number)}/${STAGES_PER_WORLD * 3} ⭐`;
 
     els.prevWorldBtn.disabled = world.number <= 1;
-    els.nextWorldBtn.disabled = world.number >= state.highestUnlockedWorld;
-    els.nextWorldBtn.title = world.number >= state.highestUnlockedWorld
-      ? "סיים את תיבת האוצר או אסוף 9 כוכבים בעולם הזה כדי לפתוח את העולם הבא!"
-      : "לעולם הבא";
+    els.nextWorldBtn.disabled = !nextWorldUnlocked;
+    els.nextWorldBtn.title = nextWorldUnlocked
+      ? `עבור אל ${nextWorld.name}`
+      : `השלם את שלב 100 כדי לעבור אל ${nextWorld.shortName}!`;
 
     els.coinsCount.textContent = state.coins;
     els.starsCount.textContent = getAllStars();
     els.soundToggle.textContent = state.sound ? "🔊" : "🔇";
 
-    // עדכון הכפתורים הצפים בצד (ספינות אוויר ויצורים)
+    // כפתורי הצד: ספינות אוויר ויצורים
     els.dockAirshipPreview.innerHTML = DATA.renderAirshipSVG(state.selectedAirship, 52);
     els.dockCreaturePreview.innerHTML = DATA.renderCreatureSVG(state.selectedCreature, 46);
-    els.floatingAirship.innerHTML = DATA.renderAirshipSVG(state.selectedAirship, 108);
+    els.floatingAirship.innerHTML = DATA.renderAirshipSVG(state.selectedAirship, 102);
 
-    // נקודת התראה אם יש מספיק מטבעות לקניית ספינה או יצור חדש
     const canBuyShip = DATA.airships.some((s) => !state.ownedAirships.includes(s.id) && state.coins >= s.price);
     const canBuyCreature = DATA.creatures.some((c) => !state.ownedCreatures.includes(c.id) && state.coins >= c.price);
     els.airshipAffordableDot.classList.toggle("hidden", !canBuyShip);
     els.creatureAffordableDot.classList.toggle("hidden", !canBuyCreature);
 
-    // ציור רקע האי
-    els.islandBackdrop.innerHTML = buildIslandBackdropSVG(world);
+    // ציור רקע העולם
+    els.islandBackdrop.innerHTML = buildBiomeSceneSVG(world, false);
 
-    // ציור השביל המתפתל בין 7 השלבים
-    const pts = world.pathPoints;
-    let d = `M ${pts[0].x} ${pts[0].y}`;
-    for (let i = 1; i < pts.length; i++) {
-      const prev = pts[i - 1];
-      const curr = pts[i];
-      const cx = (prev.x + curr.x) / 2;
-      d += ` Q ${cx} ${prev.y} ${curr.x} ${curr.y}`;
+    // גובה מלא למפת 100 השלבים
+    const totalHeight = getStageY(1) + BOTTOM_PAD;
+    els.mapCanvasInner.style.height = `${totalHeight}px`;
+
+    // כרטיס ההצצה לעולם הבא ממש אחרי שלב 100!
+    els.nextWorldHorizon.innerHTML = buildNextWorldPreviewHTML(nextWorld, nextWorldUnlocked);
+    const flyBtn = els.nextWorldHorizon.querySelector("[data-fly-world]");
+    if (flyBtn && nextWorldUnlocked) {
+      flyBtn.addEventListener("click", () => travelToWorld(nextWorld.number));
     }
+
+    // רצועת האי וקישוטי אזורים (כל 10 שלבים)
+    let decorHTML = `<div class="island-ribbon" style="background: linear-gradient(180deg, ${world.biome.islandLight} 0%, ${world.biome.islandMain} 55%, ${world.biome.islandDark} 100%);"></div>`;
+    for (let z = 0; z < 10; z++) {
+      const startStage = z * 10 + 1;
+      const endStage = (z + 1) * 10;
+      const bannerY = getStageY(startStage) + 34;
+      decorHTML += `<div class="zone-banner" style="top:${bannerY}px;">${world.emoji} אזור ${z + 1}: ${world.biome.zoneNames[z]} (שלבים ${startStage}–${endStage})</div>`;
+
+      // 2 קישוטים מצוירים בכל אזור משני צדי השביל
+      const propA = world.biome.props[(z * 2) % world.biome.props.length];
+      const propB = world.biome.props[(z * 2 + 1) % world.biome.props.length];
+      const yA = getStageY(startStage + 3);
+      const yB = getStageY(startStage + 7);
+      decorHTML += `<div class="biome-prop" style="top:${yA}px; left:13%;">${propA}</div>`;
+      decorHTML += `<div class="biome-prop" style="top:${yB}px; right:13%;">${propB}</div>`;
+    }
+    els.decorLayer.innerHTML = decorHTML;
+
+    // ציור שביל SVG חלק המחבר את כל 100 השלבים (ועד שער העולם הבא!)
+    els.pathSvg.setAttribute("viewBox", `0 0 100 ${totalHeight}`);
+    let pathD = "";
+    world.stages.forEach((st, idx) => {
+      const y = getStageY(st.id);
+      if (idx === 0) {
+        pathD = `M ${st.x} ${y}`;
+      } else {
+        const prev = world.stages[idx - 1];
+        const prevY = getStageY(prev.id);
+        const midY = (prevY + y) / 2;
+        pathD += ` C ${prev.x} ${midY}, ${st.x} ${midY}, ${st.x} ${y}`;
+      }
+    });
+    // המשך השביל משלב 100 ישירות לעבר כרטיס ההצצה לעולם הבא!
+    const stage100 = world.stages[STAGES_PER_WORLD - 1];
+    const y100 = getStageY(STAGES_PER_WORLD);
+    const gatePath = `M ${stage100.x} ${y100} Q 50 ${y100 - 45} 50 ${HORIZON_TOP_SPACE - 14}`;
+
     els.pathSvg.innerHTML = `
-      <path d="${d}" fill="none" stroke="${world.biome.pathBorder}" stroke-width="3.8" stroke-linecap="round" opacity="0.65"/>
-      <path d="${d}" fill="none" stroke="${world.biome.pathColor}" stroke-width="2.1" stroke-dasharray="2.4 2.2" stroke-linecap="round"/>
+      <path d="${pathD}" fill="none" stroke="${world.biome.pathBorder}" stroke-width="3.6" stroke-linecap="round" opacity="0.65"/>
+      <path d="${pathD}" fill="none" stroke="${world.biome.pathColor}" stroke-width="2" stroke-dasharray="10 9" stroke-linecap="round"/>
+      <path d="${gatePath}" fill="none" stroke="#fde047" stroke-width="2.6" stroke-dasharray="8 8" stroke-linecap="round" opacity="0.95"/>
     `;
 
-    // ציור תחנות השלבים + היצור על התחנה הנבחרת
-    els.stageNodesLayer.innerHTML = "";
-    world.stages.forEach((stage, idx) => {
-      const pt = pts[idx];
+    // ציור 100 תחנות השלבים
+    const frag = document.createDocumentFragment();
+    world.stages.forEach((stage) => {
+      const y = getStageY(stage.id);
       const unlocked = isStageUnlocked(world.number, stage.id);
       const stars = getStageStars(world.number, stage.id);
       const isSelected = stage.id === selectedStageId;
@@ -382,23 +496,30 @@
       btn.className = "stage-node";
       if (!unlocked) btn.classList.add("locked");
       if (stars > 0) btn.classList.add("completed");
-      if (stage.isBoss) btn.classList.add("boss");
+      if (stage.isMiniBoss) btn.classList.add("mini-boss");
+      if (stage.isFinalBoss) btn.classList.add("final-boss");
       if (isSelected) btn.classList.add("selected");
 
-      btn.style.left = `${pt.x}%`;
-      btn.style.top = `${pt.y}%`;
-      btn.setAttribute("aria-label", `${stage.title} - ${unlocked ? "פתוח" : "נעול"}`);
+      btn.style.left = `${stage.x}%`;
+      btn.style.top = `${y}px`;
+      btn.setAttribute("aria-label", `שלב ${stage.id}: ${stage.title}`);
 
-      const discText = !unlocked ? "🔒" : (stage.isBoss ? "🧰" : stage.id);
+      const discText = !unlocked
+        ? (stage.isFinalBoss ? "👑" : stage.id)
+        : (stage.isFinalBoss ? "👑" : (stage.isMiniBoss ? "🧰" : stage.id));
+
       const starsStr = unlocked
         ? `${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}`
-        : "נעול";
+        : "🔒";
 
       btn.innerHTML = `
         ${isSelected ? `<div class="node-hero-pin">${DATA.renderCreatureSVG(state.selectedCreature, 58)}</div>` : ""}
-        <div class="node-disc">${discText}</div>
+        <div class="node-disc">
+          ${discText}
+          <span class="node-op-badge" style="background:${stage.operationColor};">${stage.operationSymbol}</span>
+        </div>
         <div class="node-stars">${starsStr}</div>
-        <div class="node-title-tag">${stage.title}</div>
+        ${(stage.isFinalBoss || stage.isMiniBoss || isSelected) ? `<div class="node-title-tag">${stage.isFinalBoss ? "שלב 100 • שער העולם הבא!" : (stage.isMiniBoss ? `שלב ${stage.id} • תיבת אוצר` : `שלב ${stage.id}`)}</div>` : ""}
       `;
 
       btn.addEventListener("click", () => {
@@ -412,17 +533,26 @@
         } else {
           state.selectedStageByWorld[world.number] = stage.id;
           saveState();
-          renderMap();
+          renderMap("none");
         }
       });
 
-      els.stageNodesLayer.appendChild(btn);
+      frag.appendChild(btn);
     });
 
+    els.stageNodesLayer.innerHTML = "";
+    els.stageNodesLayer.appendChild(frag);
+
     // עדכון סרגל תחתון
-    const chosenStage = world.stages.find((s) => s.id === selectedStageId) || world.stages[0];
-    els.selectedStageTitle.textContent = `שלב ${chosenStage.id}: ${chosenStage.title}`;
-    els.selectedStageSub.textContent = `${world.operationShort} • ${chosenStage.questions} תרגילים רגילים • פרס ${chosenStage.rewardCoins} 🪙`;
+    const chosenStage = world.stages[selectedStageId - 1] || world.stages[0];
+    els.selectedStageTitle.textContent = `שלב ${chosenStage.id} מתוך ${STAGES_PER_WORLD}: ${chosenStage.title}`;
+    els.selectedStageSub.textContent = `${chosenStage.operationShort} (${chosenStage.operationSymbol}) • ${chosenStage.questions} תרגילים רגילים • פרס ${chosenStage.rewardCoins} 🪙`;
+
+    if (autoScrollMode === "instant") {
+      requestAnimationFrame(() => scrollToStage(selectedStageId, true));
+    } else if (autoScrollMode === "smooth") {
+      requestAnimationFrame(() => scrollToStage(selectedStageId, false));
+    }
   }
 
   // מעבר בין עולמות עם אנימציית טיסת ספינת אוויר
@@ -439,7 +569,7 @@
     setTimeout(() => {
       state.currentWorld = targetWorldNumber;
       saveState();
-      renderMap();
+      renderMap("instant");
     }, 480);
 
     setTimeout(() => {
@@ -447,7 +577,7 @@
     }, 1150);
   }
 
-  // ========== הרפתקת שלב (פתרון תרגילים רגילים בלבד!) ==========
+  // ========== הרפתקת שלב (פתרון תרגילים רגילים בלבד: +, −, ×, ÷) ==========
   function startStage(world, stage) {
     activeRun = {
       world,
@@ -462,8 +592,8 @@
     };
 
     els.stageScreen.style.background = `linear-gradient(180deg, ${world.biome.skyTop} 0%, ${world.biome.seaBottom} 100%)`;
-    els.stageTitleLabel.textContent = `${world.emoji} ${stage.title}`;
-    els.trackGoal.textContent = stage.isBoss ? "👑" : "🧰";
+    els.stageTitleLabel.textContent = `${world.emoji} שלב ${stage.id}: ${stage.operationShort}`;
+    els.trackGoal.textContent = stage.isFinalBoss ? "👑" : "🧰";
     els.trackHero.innerHTML = DATA.renderCreatureSVG(state.selectedCreature, 58);
 
     els.stageScreen.classList.remove("hidden");
@@ -483,7 +613,6 @@
       els.trackStones.appendChild(stone);
     }
 
-    // מיקום היצור מעל האבן הנוכחית
     const progressRatio = total <= 1 ? 0 : Math.min(activeRun.index, total - 1) / (total - 1);
     const leftPct = 8 + progressRatio * 74;
     els.trackHero.style.left = `${leftPct}%`;
@@ -510,10 +639,10 @@
 
   function loadNextQuestion() {
     if (!activeRun) return;
-    const { world, stage, index } = activeRun;
+    const { stage, index } = activeRun;
     activeRun.locked = false;
     activeRun.typedValue = "";
-    activeRun.currentQ = DATA.generateQuestion(world.operation, stage.level);
+    activeRun.currentQ = DATA.generateQuestion(stage.operation, stage.level);
 
     renderHeartsAndStreak();
     renderTrack();
@@ -527,7 +656,6 @@
     els.stageFeedback.className = "stage-feedback";
     els.typedDisplay.textContent = "?";
 
-    // כפתורי תשובות בחירה
     els.choicesGrid.innerHTML = "";
     activeRun.currentQ.options.forEach((opt) => {
       const btn = document.createElement("button");
@@ -573,7 +701,7 @@
         } else {
           loadNextQuestion();
         }
-      }, 760);
+      }, 720);
     } else {
       activeRun.streak = 0;
       activeRun.hearts = Math.max(0, activeRun.hearts - 1);
@@ -601,7 +729,7 @@
   function spawnConfetti() {
     const colors = ["#facc15", "#4ade80", "#38bdf8", "#f43f5e", "#a855f7", "#fb923c"];
     els.confettiLayer.innerHTML = "";
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < 46; i++) {
       const piece = document.createElement("div");
       piece.className = "confetti-piece";
       piece.style.left = `${Math.random() * 100}%`;
@@ -616,7 +744,8 @@
   function finishStage(won) {
     if (!activeRun) return;
     const { world, stage, hearts, earnedCoins } = activeRun;
-    els.resultUnlockNote.classList.add("hidden");
+    els.resultNextWorldPreview.classList.add("hidden");
+    els.resultNextWorldPreview.innerHTML = "";
 
     if (won) {
       SFX.win();
@@ -631,39 +760,61 @@
       const totalCoins = earnedCoins + stageBonus;
       state.coins += totalCoins;
 
-      // בחירה אוטומטית של השלב הבא באותו עולם
-      if (stage.id < 7) {
+      if (stage.id < STAGES_PER_WORLD) {
         state.selectedStageByWorld[world.number] = stage.id + 1;
       }
 
-      // פתיחה אינסופית של העולם הבא!
-      let unlockedNewWorldNum = null;
-      if (
-        world.number === state.highestUnlockedWorld &&
-        (stage.isBoss || getWorldTotalStars(world.number) >= 9)
-      ) {
-        state.highestUnlockedWorld += 1;
-        unlockedNewWorldNum = state.highestUnlockedWorld;
+      // מעבר לעולם הבא בדיוק בסיום שלב 100!
+      if (stage.isFinalBoss && world.number >= state.highestUnlockedWorld) {
+        state.highestUnlockedWorld = world.number + 1;
       }
 
       saveState();
 
-      els.resultBadge.textContent = stage.isBoss ? "👑" : "🏆";
-      els.resultTitle.textContent = stage.isBoss ? "פתחת את תיבת האוצר!" : "כל הכבוד! השלב הושלם!";
+      els.resultBadge.textContent = stage.isFinalBoss ? "👑" : (stage.isMiniBoss ? "🧰" : "🏆");
+      els.resultTitle.textContent = stage.isFinalBoss
+        ? `אלוף! סיימת את כל 100 השלבים!`
+        : (stage.isMiniBoss ? `פתחת את תיבת האוצר של שלב ${stage.id}!` : `כל הכבוד! שלב ${stage.id} הושלם!`);
       els.resultStars.textContent = "⭐".repeat(starsEarned) + "☆".repeat(3 - starsEarned);
-      els.resultText.textContent = `היצור שלך עבר בהצלחה את "${stage.title}"!`;
+      els.resultText.textContent = stage.isFinalBoss
+        ? `עברת את כל ${world.shortName}! הנה העולם הבא שמחכה לך:`
+        : `היצור שלך עבר בהצלחה את "${stage.title}"!`;
       els.resultCoinsPill.textContent = `+${totalCoins} 🪙 (סה"כ ${state.coins} 🪙)`;
 
-      if (unlockedNewWorldNum) {
-        const nextW = DATA.getWorld(unlockedNewWorldNum);
-        els.resultUnlockNote.textContent = `🎈 נפתח עולם חדש! ${nextW.name} (${nextW.operationShort})`;
-        els.resultUnlockNote.classList.remove("hidden");
-        els.resultNextBtn.textContent = `טוס לעולם ${unlockedNewWorldNum}! 🎈`;
-      } else if (stage.id < 7) {
-        els.resultNextBtn.textContent = "לשלב הבא ▶";
+      // הצגה בולטת ומאוירת של העולם הבא אחרי שלב 100 (וגם הצצה מרגשת בשלב 95–99 כשכמעט מגיעים!)
+      if (stage.isFinalBoss) {
+        const nextW = DATA.getWorld(world.number + 1);
+        els.resultNextWorldPreview.innerHTML = `
+          <div class="horizon-art-wrap">
+            ${buildBiomeSceneSVG(nextW, true)}
+            <div class="horizon-tag">✨ העולם הבא הוא ${nextW.shortName}</div>
+            <div class="horizon-ship-peek">${DATA.renderAirshipSVG(state.selectedAirship, 70)}</div>
+          </div>
+          <div class="horizon-body">
+            <h3 class="horizon-title">${nextW.emoji} ${nextW.name}</h3>
+            <p class="horizon-desc">העולם החדש נפתח! בוא נטוס אליו עם ספינת האוויר שלך!</p>
+          </div>
+        `;
+        els.resultNextWorldPreview.classList.remove("hidden");
+        els.resultNextBtn.textContent = `🎈 טוס אל ${nextW.shortName}!`;
+      } else if (stage.id >= 95) {
+        const nextW = DATA.getWorld(world.number + 1);
+        const remaining = STAGES_PER_WORLD - stage.id;
+        els.resultNextWorldPreview.innerHTML = `
+          <div class="horizon-art-wrap">
+            ${buildBiomeSceneSVG(nextW, true)}
+            <div class="horizon-tag">🔭 העולם הבא הוא ${nextW.shortName}</div>
+          </div>
+          <div class="horizon-body">
+            <h3 class="horizon-title">עוד ${remaining} שלבים בלבד עד ${nextW.shortName}! ${nextW.emoji}</h3>
+          </div>
+        `;
+        els.resultNextWorldPreview.classList.remove("hidden");
+        els.resultNextBtn.textContent = `לשלב ${stage.id + 1} ▶`;
       } else {
-        els.resultNextBtn.textContent = `לעולם ${world.number + 1} 🎈`;
+        els.resultNextBtn.textContent = `לשלב ${stage.id + 1} ▶`;
       }
+
       els.resultNextBtn.classList.remove("hidden");
     } else {
       els.resultBadge.textContent = "💪";
@@ -681,7 +832,7 @@
     els.resultModal.classList.remove("hidden");
   }
 
-  // ========== האנגר ספינות האוויר (הכפתור בצד!) ==========
+  // ========== האנגר ספינות האוויר ==========
   function openAirshipHangar() {
     SFX.click();
     els.airshipModalCoins.textContent = state.coins;
@@ -716,8 +867,7 @@
         <button type="button" class="shop-action-btn ${btnClass}" ${disabled ? "disabled" : ""}>${btnText}</button>
       `;
 
-      const actionBtn = card.querySelector("button");
-      actionBtn.addEventListener("click", () => {
+      card.querySelector("button").addEventListener("click", () => {
         if (equipped) return;
         if (!owned) {
           if (state.coins < ship.price) return;
@@ -730,7 +880,7 @@
           SFX.coin();
         }
         saveState();
-        renderMap();
+        renderMap("none");
         openAirshipHangar();
       });
 
@@ -740,7 +890,7 @@
     els.airshipModal.classList.remove("hidden");
   }
 
-  // ========== חלון בחירת יצורים ==========
+  // ========== בחירת יצורים ==========
   function openCreaturePicker() {
     SFX.click();
     els.creatureModalCoins.textContent = state.coins;
@@ -775,8 +925,7 @@
         <button type="button" class="shop-action-btn ${btnClass}" ${disabled ? "disabled" : ""}>${btnText}</button>
       `;
 
-      const actionBtn = card.querySelector("button");
-      actionBtn.addEventListener("click", () => {
+      card.querySelector("button").addEventListener("click", () => {
         if (equipped) return;
         if (!owned) {
           if (state.coins < creature.price) return;
@@ -789,7 +938,7 @@
           SFX.hop();
         }
         saveState();
-        renderMap();
+        renderMap("none");
         openCreaturePicker();
       });
 
@@ -803,13 +952,14 @@
   function openWorldsModal() {
     SFX.click();
     els.worldsGrid.innerHTML = "";
-    const showUpTo = state.highestUnlockedWorld + 2;
+    const showUpTo = state.highestUnlockedWorld + 3;
 
     for (let num = 1; num <= showUpTo; num++) {
       const w = DATA.getWorld(num);
       const unlocked = num <= state.highestUnlockedWorld;
       const isCurrent = num === state.currentWorld;
-      const stars = getWorldTotalStars(num);
+      const completed = getWorldCompletedCount(num);
+      const isNextUp = num === state.highestUnlockedWorld + 1;
 
       const card = document.createElement("button");
       card.type = "button";
@@ -817,10 +967,14 @@
       card.innerHTML = `
         <div class="world-card-top">
           <span>${w.emoji}</span>
-          <span>${unlocked ? (isCurrent ? "📍 כאן" : `⭐ ${stars}/21`) : "🔒"}</span>
+          <span>${unlocked ? (isCurrent ? "📍 כאן" : `${completed}/${STAGES_PER_WORLD}`) : "🔒"}</span>
         </div>
         <div class="world-card-name">${w.name}</div>
-        <div class="world-card-meta">${w.operationLabel}</div>
+        <div class="world-card-meta">
+          ${unlocked
+            ? `⭐ ${getWorldTotalStars(num)}/${STAGES_PER_WORLD * 3} • + − × ÷`
+            : (isNextUp ? `העולם הבא! השלם שלב 100 בעולם ${num - 1}` : `נפתח אחרי עולם ${num - 1}`)}
+        </div>
       `;
 
       if (unlocked) {
@@ -836,7 +990,7 @@
     els.worldsModal.classList.remove("hidden");
   }
 
-  // ========== חיבור אירועים ==========
+  // ========== אירועים ==========
   els.prevWorldBtn.addEventListener("click", () => travelToWorld(state.currentWorld - 1));
   els.nextWorldBtn.addEventListener("click", () => travelToWorld(state.currentWorld + 1));
 
@@ -844,6 +998,12 @@
   els.floatingAirship.addEventListener("click", openAirshipHangar);
   els.openCreatureBtn.addEventListener("click", openCreaturePicker);
   els.openWorldsBtn.addEventListener("click", openWorldsModal);
+
+  els.jumpToHeroBtn.addEventListener("click", () => {
+    SFX.click();
+    scrollToStage(getSelectedStage(state.currentWorld), false);
+  });
+  els.peekNextWorldBtn.addEventListener("click", scrollToNextWorldPreview);
 
   els.soundToggle.addEventListener("click", () => {
     state.sound = SFX.toggle();
@@ -855,7 +1015,7 @@
     SFX.click();
     const world = DATA.getWorld(state.currentWorld);
     const stageId = getSelectedStage(world.number);
-    const stage = world.stages.find((s) => s.id === stageId) || world.stages[0];
+    const stage = world.stages[stageId - 1] || world.stages[0];
     startStage(world, stage);
   });
 
@@ -863,7 +1023,7 @@
     SFX.click();
     activeRun = null;
     els.stageScreen.classList.add("hidden");
-    renderMap();
+    renderMap("smooth");
   });
 
   els.hintBtn.addEventListener("click", () => {
@@ -878,7 +1038,6 @@
     renderInputMode();
   });
 
-  // מקלדת על המסך
   document.querySelectorAll(".kp-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (!activeRun || activeRun.locked) return;
@@ -896,7 +1055,6 @@
     checkAnswer(Number(activeRun.typedValue));
   });
 
-  // תמיכה במקלדת פיזית במצב הקלדה
   window.addEventListener("keydown", (e) => {
     if (!activeRun || activeRun.locked || state.inputMode !== "keypad") return;
     if (e.key >= "0" && e.key <= "9" && activeRun.typedValue.length < 3) {
@@ -910,7 +1068,6 @@
     }
   });
 
-  // כפתורי חלון סיום שלב
   els.resultNextBtn.addEventListener("click", () => {
     if (!activeRun) return;
     const { world, stage } = activeRun;
@@ -918,15 +1075,15 @@
     els.stageScreen.classList.add("hidden");
     activeRun = null;
 
-    if (stage.id < 7) {
-      const nextStage = world.stages.find((s) => s.id === stage.id + 1);
-      renderMap();
+    if (stage.id < STAGES_PER_WORLD) {
+      const nextStage = world.stages[stage.id]; // stage.id is 1-based, index = stage.id
+      renderMap("instant");
       if (nextStage) startStage(world, nextStage);
     } else if (world.number < state.highestUnlockedWorld) {
-      renderMap();
+      renderMap("instant");
       travelToWorld(world.number + 1);
     } else {
-      renderMap();
+      renderMap("smooth");
     }
   });
 
@@ -941,10 +1098,9 @@
     els.resultModal.classList.add("hidden");
     els.stageScreen.classList.add("hidden");
     activeRun = null;
-    renderMap();
+    renderMap("smooth");
   });
 
-  // סגירת חלונות מודאל
   document.querySelectorAll(".close-modal-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       SFX.click();
@@ -962,5 +1118,5 @@
 
   // אתחול
   SFX.setEnabled(state.sound);
-  renderMap();
+  renderMap("instant");
 })();

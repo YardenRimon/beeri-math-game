@@ -1,6 +1,8 @@
-// מנוע נתונים: עולמות אינסופיים בסגנון עשר אצבעות, יצורים מצוירים, ספינות אוויר ומחולל תרגילים רגיל (ללא מאונך)
+// מנוע נתונים: 100 שלבים בכל עולם, עולמות אינסופיים בסגנון עשר אצבעות, יצורים, ספינות אוויר ו-4 פעולות חשבון רגילות (ללא מאונך)
 window.MATH_DATA = (() => {
-  const storageKey = "beeri_math_adventure_v3";
+  const storageKey = "beeri_math_adventure_v4";
+  const legacyStorageKey = "beeri_math_adventure_v3";
+  const STAGES_PER_WORLD = 100;
 
   // 8 סגנונות עולם (ביומות) שמהם נוצרים אינסוף עולמות ייחודיים
   const biomes = [
@@ -19,7 +21,26 @@ window.MATH_DATA = (() => {
       islandDark: "#15803d",
       pathColor: "#fde68a",
       pathBorder: "#b45309",
-      stageNames: ["שביל הפרפרים", "גשר העץ", "מפלי האזמרגד", "עץ הקופים", "מערת הזוהר", "שער הג'ונגל", "תיבת אוצר היער"]
+      props: ["🌴", "🌺", "🦜", "🦋", "🌿", "🍌"],
+      zoneNames: ["שביל הפרפרים", "גשר העץ", "מפלי האזמרגד", "עץ הקופים", "יער התוכים", "נהר הלוטוס", "מערת הזוהר", "גבעת הבמבוק", "שער הג'ונגל", "פסגת אוצר היער"]
+    },
+    {
+      id: "dragons",
+      baseName: "עולם הדרקונים",
+      emoji: "🐉",
+      badgeColor: "#dc2626",
+      skyTop: "#4c1d95",
+      skyMid: "#9333ea",
+      skyBottom: "#fb923c",
+      seaTop: "#ea580c",
+      seaBottom: "#7c2d12",
+      islandMain: "#6d28d9",
+      islandLight: "#8b5cf6",
+      islandDark: "#3b0764",
+      pathColor: "#fde047",
+      pathBorder: "#b45309",
+      props: ["🐉", "🐲", "🔥", "🥚", "💎", "🏰"],
+      zoneNames: ["קן ביצי הדרקון", "גבעת הכנפיים", "גשר הלהבות", "מערת הדרקון הירוק", "מצוק הרוחות", "אגם האש הזהובה", "יער הקשקשים", "מגדל הדרקונים", "שער מלך הדרקונים", "ארמון אוצר הדרקונים"]
     },
     {
       id: "ocean",
@@ -36,7 +57,8 @@ window.MATH_DATA = (() => {
       islandDark: "#0e7490",
       pathColor: "#fef08a",
       pathBorder: "#0369a1",
-      stageNames: ["שונית הבועות", "מפרץ הדולפינים", "ספינת הפיראטים", "יער האצות", "מערת התמנון", "ארמון הפנינים", "אוצר הים העמוק"]
+      props: ["🐠", "🐟", "🐚", "🪸", "🫧", "🐢"],
+      zoneNames: ["שונית הבועות", "מפרץ הדולפינים", "ספינת הפיראטים", "יער האצות", "גן האלמוגים", "מנהרת הכרישים", "מערת התמנון", "גשר הצדפות", "ארמון הפנינים", "אוצר הים העמוק"]
     },
     {
       id: "volcano",
@@ -53,7 +75,8 @@ window.MATH_DATA = (() => {
       islandDark: "#292524",
       pathColor: "#fdba74",
       pathBorder: "#9a3412",
-      stageNames: ["אבני הבזלת", "גשר הגיצים", "מערת הגבישים", "נחל הלבה", "שביל הדרקון", "פסגת האש", "אוצר הר הגעש"]
+      props: ["🌋", "🔥", "💎", "🪨", "✨", "🐉"],
+      zoneNames: ["אבני הבזלת", "גשר הגיצים", "עמק הגחלים", "מערת הגבישים", "נחל הלבה", "סלע האודם", "שביל הדרקון", "גבעת הלהבות", "פסגת האש", "כתר הר הגעש"]
     },
     {
       id: "sky",
@@ -70,7 +93,8 @@ window.MATH_DATA = (() => {
       islandDark: "#a5b4fc",
       pathColor: "#fef08a",
       pathBorder: "#7c3aed",
-      stageNames: ["ענן הנוצה", "גשר הקשת", "מצפה הכוכבים", "מגדל הרוחות", "שער הברקים", "האי המרחף", "טירת הכתר הזהוב"]
+      props: ["☁️", "🌈", "⭐", "✨", "🕊️", "🎈"],
+      zoneNames: ["ענן הנוצה", "גשר הקשת", "גבעת הטל", "מצפה הכוכבים", "אי הרוחות", "מגדל העננים", "שער הברקים", "האי המרחף", "שדרת השמש", "טירת הכתר הזהוב"]
     },
     {
       id: "ice",
@@ -87,7 +111,8 @@ window.MATH_DATA = (() => {
       islandDark: "#7dd3fc",
       pathColor: "#bae6fd",
       pathBorder: "#0284c7",
-      stageNames: ["גבעת השלג", "אגם הקרח", "מערת הקריסטל", "גשר הפינגווינים", "מגדל הזוהר הצפוני", "פסגת הכפור", "אוצר היהלום הקפוא"]
+      props: ["❄️", "☃️", "🐧", "🧊", "💎", "✨"],
+      zoneNames: ["גבעת השלג", "אגם הקרח", "שביל הפינגווינים", "מערת הקריסטל", "גשר הקרחונים", "יער הכפור", "מגדל הזוהר", "המדרון הנוצץ", "פסגת הקרח", "אוצר היהלום הקפוא"]
     },
     {
       id: "desert",
@@ -104,7 +129,8 @@ window.MATH_DATA = (() => {
       islandDark: "#b45309",
       pathColor: "#fef3c7",
       pathBorder: "#92400e",
-      stageNames: ["דיונת השמש", "נווה הדקלים", "שביל הגמלים", "הפירמידה הקטנה", "מערת הזהב", "ארמון החולות", "אוצר הפרעונים"]
+      props: ["🌵", "🐪", "🌴", "☀️", "🏺", "✨"],
+      zoneNames: ["דיונת השמש", "נווה הדקלים", "שביל הגמלים", "מעיין החול", "הפירמידה הקטנה", "עמק הקקטוסים", "מערת הזהב", "שער המדבר", "ארמון החולות", "אוצר הפרעונים"]
     },
     {
       id: "mushroom",
@@ -121,7 +147,8 @@ window.MATH_DATA = (() => {
       islandDark: "#065f46",
       pathColor: "#fbcfe8",
       pathBorder: "#be185d",
-      stageNames: ["פטריית האור", "שביל הגחליליות", "אגם הניצוצות", "גשר הקסמים", "מערת הבדולח", "יער הירח", "תיבת האור הסגול"]
+      props: ["🍄", "✨", "🌙", "🦋", "🌸", "🔮"],
+      zoneNames: ["פטריית האור", "שביל הגחליליות", "אגם הניצוצות", "גבעת הקסם", "גשר הפטריות", "מערת הבדולח", "יער הירח", "נחל הקשת", "שער הפיות", "תיבת האור הסגול"]
     },
     {
       id: "space",
@@ -138,7 +165,8 @@ window.MATH_DATA = (() => {
       islandDark: "#3730a3",
       pathColor: "#a5f3fc",
       pathBorder: "#0891b2",
-      stageNames: ["מכתש הירח", "שביל המטאורים", "טבעות שבתאי", "תחנת הכוכבים", "גשר השביט", "שער הגלקסיה", "אוצר הכוכב הזהוב"]
+      props: ["🪐", "⭐", "☄️", "🛸", "🌙", "✨"],
+      zoneNames: ["מכתש הירח", "שביל המטאורים", "טבעות שבתאי", "עמק הכוכבים", "תחנת החלל", "גשר השביט", "ערפילית האור", "שער הגלקסיה", "כוכב הזהב", "אוצר היקום"]
     }
   ];
 
@@ -155,14 +183,17 @@ window.MATH_DATA = (() => {
     "הזהוב"
   ];
 
-  const operationCycle = [
-    { op: "add", label: "חיבור (+)", short: "חיבור", symbol: "+" },
-    { op: "sub", label: "חיסור (−)", short: "חיסור", symbol: "−" },
-    { op: "div", label: "חילוק (÷)", short: "חילוק", symbol: "÷" },
-    { op: "mix", label: "חיבור, חיסור וחילוק", short: "משולב", symbol: "+ − ÷" }
-  ];
+  const opMeta = {
+    add: { id: "add", label: "חיבור (+)", short: "חיבור", symbol: "+", color: "#16a34a" },
+    sub: { id: "sub", label: "חיסור (−)", short: "חיסור", symbol: "−", color: "#0284c7" },
+    mul: { id: "mul", label: "כפל (×)", short: "כפל", symbol: "×", color: "#9333ea" },
+    div: { id: "div", label: "חילוק (÷)", short: "חילוק", symbol: "÷", color: "#ea580c" },
+    mix: { id: "mix", label: "הכל ביחד (+ − × ÷)", short: "משולב", symbol: "✨", color: "#d97706" }
+  };
 
-  // מחולל מספרים פסאודו-אקראי קבוע לפי מספר עולם (כך שכל עולם אינסופי שומר על המבנה הייחודי שלו)
+  // סדר פעולות מגוון בתוך כל 10 שלבים — כך שבכל עולם יש חיבור, חיסור, כפל וחילוק!
+  const tenStagePattern = ["add", "sub", "mul", "div", "add", "sub", "mul", "div", "mix", "mix"];
+
   function seededRandom(seed) {
     let s = (seed * 9301 + 49297) % 233280;
     return () => {
@@ -171,51 +202,64 @@ window.MATH_DATA = (() => {
     };
   }
 
-  // יצירה אינסופית של כל עולם (1, 2, 3, ... עד אינסוף!)
+  // יצירה אינסופית של עולם עם 100 שלבים מלאים!
   function getWorld(worldNumber) {
     const num = Math.max(1, Math.floor(worldNumber));
     const biome = biomes[(num - 1) % biomes.length];
     const cycleIndex = Math.floor((num - 1) / biomes.length);
-    const opInfo = operationCycle[(num - 1) % operationCycle.length];
-    const rand = seededRandom(num * 137 + 19);
+    const rand = seededRandom(num * 173 + 29);
 
     const suffix = cycleIndex === 0
       ? ""
       : ` ${infinitePrefixes[cycleIndex % infinitePrefixes.length]}`;
     const name = `עולם ${num}: ${biome.baseName}${suffix}`;
 
-    // יצירת מסלול אי מתפתל ייחודי לכל עולם (7 תחנות)
-    const baseYs = [79, 68, 59, 49, 40, 30, 19];
-    const pathPoints = baseYs.map((by, idx) => {
-      let x;
-      if (idx === 0) x = 14 + Math.round(rand() * 8);
-      else if (idx === 6) x = 78 + Math.round(rand() * 8);
-      else {
-        const wave = idx % 2 === 1 ? 30 + rand() * 18 : 54 + rand() * 20;
-        x = Math.round(wave);
-      }
-      const y = Math.round(by + (rand() * 6 - 3));
-      return { x, y };
-    });
+    // 100 שלבים מסודרים לאורך שביל מתפתל ארוך ונוח לגלילה (שלב 1 למטה → שלב 100 למעלה)
+    const worldTier = Math.min(3, Math.floor((num - 1) / 2));
+    const phaseOffset = rand() * Math.PI * 2;
+    const stages = [];
 
-    // דרגת קושי עולה בעדינות עם העולמות (תמיד ברמת יסודי, אופקי ובלי מאונך)
-    const worldTier = Math.min(4, Math.floor((num - 1) / 4));
+    for (let stageId = 1; stageId <= STAGES_PER_WORLD; stageId++) {
+      const zoneIndex = Math.floor((stageId - 1) / 10); // 0..9
+      const posInZone = (stageId - 1) % 10; // 0..9
+      const isFinalBoss = stageId === STAGES_PER_WORLD;
+      const isMiniBoss = !isFinalBoss && stageId % 10 === 0;
+      const opKey = isFinalBoss ? "mix" : tenStagePattern[(posInZone + zoneIndex) % tenStagePattern.length];
+      const opInfo = opMeta[opKey];
 
-    const stages = biome.stageNames.map((title, idx) => {
-      const stageId = idx + 1;
-      const isBoss = stageId === 7;
-      const level = Math.min(7, stageId + worldTier);
-      const rewardCoins = (isBoss ? 75 : 20 + idx * 5) + worldTier * 10;
-      return {
+      // רמת קושי עולה בהדרגה מ-1 עד 10 לאורך 100 השלבים (תמיד אופקי ומתאים ליסודי)
+      const level = Math.min(10, zoneIndex + 1 + worldTier);
+      const questions = isFinalBoss ? 10 : (isMiniBoss ? 7 : 5);
+      const rewardCoins = isFinalBoss
+        ? 150 + worldTier * 30
+        : (isMiniBoss ? 45 + zoneIndex * 5 : 15 + zoneIndex * 3);
+
+      // מיקום X מתפתל על המפה (באחוזים 22%..78% כדי להשאיר מקום לכפתורים בצד)
+      const waveX = 50 + Math.sin(stageId * 0.58 + phaseOffset) * 26 + (rand() * 4 - 2);
+      const x = Math.round(Math.max(24, Math.min(78, waveX)));
+
+      const zoneName = biome.zoneNames[zoneIndex];
+      const title = isFinalBoss
+        ? `שער העולם הבא — ${zoneName}`
+        : (isMiniBoss ? `תיבת האוצר: ${zoneName}` : `${zoneName} (${stageId})`);
+
+      stages.push({
         id: stageId,
+        zoneIndex,
+        zoneName,
         title,
-        subtitle: isBoss ? `תיבת האוצר — ${opInfo.short}!` : `${opInfo.short} • שלב ${stageId}`,
-        questions: isBoss ? 8 : (stageId >= 5 ? 7 : 6),
+        operation: opKey,
+        operationShort: opInfo.short,
+        operationSymbol: opInfo.symbol,
+        operationColor: opInfo.color,
+        questions,
         level,
         rewardCoins,
-        isBoss
-      };
-    });
+        isMiniBoss,
+        isFinalBoss,
+        x
+      });
+    }
 
     return {
       number: num,
@@ -225,10 +269,8 @@ window.MATH_DATA = (() => {
       name,
       shortName: `${biome.baseName}${suffix}`,
       emoji: biome.emoji,
-      operation: opInfo.op,
-      operationLabel: opInfo.label,
-      operationShort: opInfo.short,
-      pathPoints,
+      operationLabel: "חיבור, חיסור, כפל וחילוק (+ − × ÷)",
+      stagesCount: STAGES_PER_WORLD,
       stages
     };
   }
@@ -257,7 +299,6 @@ window.MATH_DATA = (() => {
     { id: "starship", name: "חללית הזהב הגלקטית", desc: "ספינת האלופים לעולמות האינסוף!", price: 580, main: "#facc15", stripe: "#fef08a", trim: "#6366f1", basket: "#1e1b4b", style: "starship" }
   ];
 
-  // יצירת SVG צבעוני ליצור שנבחר
   function renderCreatureSVG(creatureId, size = 64) {
     const c = creatures.find((x) => x.id === creatureId) || creatures[0];
     let topFeature = "";
@@ -304,7 +345,6 @@ window.MATH_DATA = (() => {
     `;
   }
 
-  // יצירת SVG צבעוני לספינת אוויר שנבחרה
   function renderAirshipSVG(airshipId, size = 86) {
     const s = airships.find((x) => x.id === airshipId) || airships[0];
     if (s.style === "balloon") {
@@ -359,120 +399,144 @@ window.MATH_DATA = (() => {
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
-  // תרגילי חיבור רגילים בלבד (אופקי, ללא מאונך)
+  // 1. חיבור רגיל בלבד (אופקי, ללא מאונך)
   function makeAddition(level) {
     let a, b;
-    if (level === 1) {
-      a = randInt(1, 6);
+    if (level <= 1) {
+      a = randInt(1, 7);
       b = randInt(1, 10 - a);
     } else if (level === 2) {
       a = randInt(4, 14);
       b = randInt(2, 20 - a);
-    } else if (level === 3) {
-      if (Math.random() < 0.5) {
+    } else if (level <= 4) {
+      if (Math.random() < 0.45) {
         a = randInt(1, 6) * 10;
         b = randInt(1, 3) * 10;
       } else {
-        a = randInt(11, 29);
+        a = randInt(11, 28);
         b = randInt(2, 9);
       }
-    } else if (level === 4) {
-      a = randInt(12, 32);
-      b = randInt(4, 15);
-    } else if (level === 5) {
-      a = randInt(15, 45);
-      b = randInt(6, 20);
-    } else if (level === 6) {
-      a = randInt(20, 65);
+    } else if (level <= 6) {
+      a = randInt(14, 42);
+      b = randInt(5, 18);
+    } else if (level <= 8) {
+      a = randInt(20, 68);
       b = randInt(8, 28);
     } else {
-      a = randInt(22, 70);
-      b = randInt(9, 29);
+      a = randInt(25, 85);
+      b = randInt(9, 35);
     }
     const answer = a + b;
     const hint = b <= 10
       ? `התחל מ-${a} וספור ${b} צעדים קדימה!`
-      : `קודם הוסף עשרות: ${a} + ${Math.floor(b / 10) * 10} = ${a + Math.floor(b / 10) * 10}, ואז הוסף עוד ${b % 10}.`;
+      : `פרק לעשרות ואחדות: ${a} + ${Math.floor(b / 10) * 10} = ${a + Math.floor(b / 10) * 10}, ואז הוסף עוד ${b % 10}.`;
     return { a, b, symbol: "+", answer, hint, op: "add" };
   }
 
-  // תרגילי חיסור רגילים בלבד (אופקי, ללא מאונך וללא שליליים)
+  // 2. חיסור רגיל בלבד (אופקי, ללא מאונך וללא שליליים)
   function makeSubtraction(level) {
     let a, b;
-    if (level === 1) {
+    if (level <= 1) {
       a = randInt(3, 10);
       b = randInt(1, a - 1);
     } else if (level === 2) {
       a = randInt(8, 20);
       b = randInt(2, Math.min(10, a - 1));
-    } else if (level === 3) {
-      if (Math.random() < 0.5) {
+    } else if (level <= 4) {
+      if (Math.random() < 0.45) {
         a = randInt(3, 9) * 10;
         b = randInt(1, Math.floor(a / 10) - 1) * 10;
       } else {
-        a = randInt(15, 35);
+        a = randInt(15, 36);
         b = randInt(3, 9);
       }
-    } else if (level === 4) {
-      a = randInt(18, 42);
-      b = randInt(4, 15);
-    } else if (level === 5) {
-      a = randInt(25, 65);
-      b = randInt(6, 22);
-    } else if (level === 6) {
-      a = randInt(35, 95);
+    } else if (level <= 6) {
+      a = randInt(22, 55);
+      b = randInt(5, 19);
+    } else if (level <= 8) {
+      a = randInt(35, 92);
       b = randInt(8, 28);
     } else {
-      a = randInt(30, 99);
-      b = randInt(8, 29);
+      a = randInt(40, 100);
+      b = randInt(9, 35);
     }
     const answer = a - b;
     const hint = b <= 10
       ? `התחל מ-${a} ורד ${b} צעדים אחורה!`
-      : `כמה צריך להוסיף ל-${b} כדי להגיע ל-${a}?`;
+      : `חשוב: כמה צריך להוסיף ל-${b} כדי להגיע ל-${a}?`;
     return { a, b, symbol: "−", answer, hint, op: "sub" };
   }
 
-  // תרגילי חילוק רגילים ומדויקים בלבד (ללא שארית וללא חילוק ארוך)
+  // 3. כפל רגיל בלבד (לוח הכפל, אופקי, ללא מאונך)
+  function makeMultiplication(level) {
+    let a, b;
+    if (level <= 1) {
+      a = pick([2, 5]);
+      b = randInt(1, 5);
+    } else if (level === 2) {
+      a = pick([2, 3, 5, 10]);
+      b = randInt(2, 6);
+    } else if (level <= 4) {
+      a = pick([2, 3, 4, 5, 10]);
+      b = randInt(2, 9);
+    } else if (level <= 6) {
+      a = pick([3, 4, 5, 6, 7]);
+      b = randInt(2, 9);
+    } else if (level <= 8) {
+      a = randInt(3, 9);
+      b = randInt(3, 10);
+    } else {
+      a = randInt(4, 10);
+      b = randInt(4, 10);
+    }
+    if (Math.random() < 0.5) [a, b] = [b, a];
+    const answer = a * b;
+    const smaller = Math.min(a, b);
+    const larger = Math.max(a, b);
+    const hint = `ספור בקפיצות של ${larger} — ${smaller} פעמים!`;
+    return { a, b, symbol: "×", answer, hint, op: "mul" };
+  }
+
+  // 4. חילוק רגיל ומדויק בלבד (ללא שארית וללא חילוק ארוך)
   function makeDivision(level) {
     let divisor, quotient;
-    if (level === 1) {
+    if (level <= 1) {
       divisor = pick([2, 5]);
-      quotient = randInt(1, 6);
+      quotient = randInt(1, 5);
     } else if (level === 2) {
-      divisor = pick([2, 3, 4]);
-      quotient = randInt(2, 7);
-    } else if (level === 3) {
+      divisor = pick([2, 3, 5]);
+      quotient = randInt(2, 6);
+    } else if (level <= 4) {
       divisor = pick([2, 3, 4, 5, 10]);
+      quotient = randInt(2, 8);
+    } else if (level <= 6) {
+      divisor = pick([3, 4, 5, 6, 7]);
       quotient = randInt(2, 9);
-    } else if (level === 4) {
-      divisor = pick([3, 4, 5, 6]);
-      quotient = randInt(2, 9);
-    } else if (level === 5) {
-      divisor = pick([5, 6, 7, 8]);
-      quotient = randInt(2, 9);
-    } else if (level === 6) {
+    } else if (level <= 8) {
       divisor = randInt(2, 9);
       quotient = randInt(2, 10);
     } else {
-      divisor = randInt(2, 10);
+      divisor = randInt(3, 10);
       quotient = randInt(3, 10);
     }
     const dividend = divisor * quotient;
-    const hint = `כמה קבוצות שוות של ${divisor} נכנסות בתוך ${dividend}? נסה לספור בקפיצות של ${divisor}!`;
+    const hint = `כמה קבוצות שוות של ${divisor} נכנסות בתוך ${dividend}? (חשוב: ${divisor} × ? = ${dividend})`;
     return { a: dividend, b: divisor, symbol: "÷", answer: quotient, hint, op: "div" };
   }
 
   function buildChoices(answer, op) {
     const choices = new Set([answer]);
-    const spread = answer <= 12 ? 4 : answer <= 30 ? 8 : 14;
+    const spread = answer <= 12 ? 4 : answer <= 35 ? 8 : 14;
     let attempts = 0;
 
-    while (choices.size < 4 && attempts < 60) {
+    while (choices.size < 4 && attempts < 70) {
       attempts++;
       let candidate;
       if (op === "div") {
         candidate = answer + pick([-3, -2, -1, 1, 2, 3, 4]);
+      } else if (op === "mul") {
+        const smartMul = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 10, -10];
+        candidate = answer + pick(smartMul);
       } else {
         const smartOffsets = [-10, -3, -2, -1, 1, 2, 3, 10];
         const delta = Math.random() < 0.65 ? pick(smartOffsets) : randInt(-spread, spread);
@@ -491,10 +555,11 @@ window.MATH_DATA = (() => {
   }
 
   function generateQuestion(operation, level) {
-    const actualOp = operation === "mix" ? pick(["add", "sub", "div"]) : operation;
+    const actualOp = operation === "mix" ? pick(["add", "sub", "mul", "div"]) : operation;
     let q;
     if (actualOp === "add") q = makeAddition(level);
     else if (actualOp === "sub") q = makeSubtraction(level);
+    else if (actualOp === "mul") q = makeMultiplication(level);
     else q = makeDivision(level);
 
     return {
@@ -506,7 +571,10 @@ window.MATH_DATA = (() => {
 
   return {
     storageKey,
+    legacyStorageKey,
+    STAGES_PER_WORLD,
     biomes,
+    opMeta,
     creatures,
     airships,
     getWorld,

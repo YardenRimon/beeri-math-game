@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0284c7" />
-  <meta name="description" content="אי ההרפתקאות בחשבון - עולמות אינסופיים עם חיבור, חיסור וחילוק רגיל, יצורים וספינות אוויר" />
+  <meta name="description" content="אי ההרפתקאות בחשבון - 100 שלבים בכל עולם, עולמות אינסופיים עם חיבור, חיסור, כפל וחילוק רגיל, יצורים וספינות אוויר" />
   <title>אי ההרפתקאות בחשבון</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
@@ -21,8 +21,9 @@
             <h1 id="worldTitle" class="world-title">עולם 1: אי היער הקסום</h1>
           </div>
           <div class="world-sub-row">
-            <span id="worldOpBadge" class="op-pill">חיבור (+)</span>
-            <span id="worldProgressText" class="world-progress-text">0/21 ⭐</span>
+            <span id="worldOpBadge" class="op-pill">+ − × ÷</span>
+            <span id="worldStageProgress" class="world-progress-text">שלב 1/100</span>
+            <span id="worldStarsProgress" class="world-stars-text">0/300 ⭐</span>
           </div>
         </div>
         <button id="nextWorldBtn" class="hud-circle-btn" type="button" aria-label="עולם הבא" title="עולם הבא">▶</button>
@@ -41,7 +42,7 @@
       </div>
     </header>
 
-    <!-- כפתורים קטנים צפים בצד המסך: ספינות אוויר, יצורים, ומפת עולמות -->
+    <!-- כפתורים קטנים צפים בצד שמאל: ספינות אוויר, יצורים, ומפת עולמות -->
     <aside class="side-dock" aria-label="תפריט מהיר">
       <button id="openAirshipBtn" class="dock-btn dock-airship" type="button" title="ספינות אוויר">
         <span id="dockAirshipPreview" class="dock-preview"></span>
@@ -61,18 +62,37 @@
       </button>
     </aside>
 
-    <!-- מפת האי המצוירת בסגנון עשר אצבעות -->
+    <!-- כפתורי קפיצה מהירה על המפה הארוכה (100 שלבים) -->
+    <div class="map-quick-nav" aria-label="ניווט מהיר במפה">
+      <button id="jumpToHeroBtn" class="quick-nav-btn" type="button" title="קפוץ אל היצור שלך">📍 לשלב שלי</button>
+      <button id="peekNextWorldBtn" class="quick-nav-btn quick-peek-btn" type="button" title="הצץ לשלב 100 ולעולם הבא">🔭 העולם הבא</button>
+    </div>
+
+    <!-- מפת האי הנגללת של 100 השלבים בסגנון עשר אצבעות -->
     <main class="map-viewport" id="mapViewport">
       <div id="worldScene" class="world-scene">
-        <!-- שכבת נוף SVG מצויר לפי ביומת העולם -->
+        <!-- שכבת נוף SVG מצויר קבועה ברקע לפי ביומת העולם -->
         <div id="islandBackdrop" class="island-backdrop"></div>
 
         <!-- ספינת האוויר המרחפת בשמיים מעל האי -->
         <div id="floatingAirship" class="floating-airship" title="לחץ כדי להחליף ספינת אוויר"></div>
 
-        <!-- שביל השלבים והתחנות על האי -->
-        <svg id="pathSvg" class="path-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <div id="stageNodesLayer" class="stage-nodes-layer"></div>
+        <!-- אזור הגלילה של 100 השלבים + ההצצה לעולם הבא מעבר לשלב 100 -->
+        <div id="mapScrollArea" class="map-scroll-area">
+          <div id="mapCanvasInner" class="map-canvas-inner">
+            <!-- הצצה מאוירת לעולם הבא ממש אחרי שלב 100! -->
+            <div id="nextWorldHorizon" class="next-world-horizon"></div>
+
+            <!-- קישוטים ואזורי שלבים -->
+            <div id="decorLayer" class="decor-layer" aria-hidden="true"></div>
+
+            <!-- השביל המתפתל של 100 השלבים -->
+            <svg id="pathSvg" class="path-svg" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+            <!-- 100 תחנות השלבים -->
+            <div id="stageNodesLayer" class="stage-nodes-layer"></div>
+          </div>
+        </div>
 
         <!-- אנימציית מעבר ספינת אוויר בין עולמות -->
         <div id="travelOverlay" class="travel-overlay hidden">
@@ -81,11 +101,11 @@
         </div>
       </div>
 
-      <!-- סרגל תחתון קטן: פרטי השלב הנבחר וכפתור יציאה להרפתקה -->
+      <!-- סרגל תחתון: פרטי השלב הנבחר וכפתור יציאה להרפתקה -->
       <div class="bottom-bar">
         <div class="selected-stage-info">
           <div id="selectedStageTitle" class="stage-bar-title">שלב 1: שביל הפרפרים</div>
-          <div id="selectedStageSub" class="stage-bar-sub">חיבור • 6 תרגילים • פרס 20 🪙</div>
+          <div id="selectedStageSub" class="stage-bar-sub">חיבור • 5 תרגילים • פרס 15 🪙</div>
         </div>
         <button id="playSelectedBtn" class="play-cta-btn" type="button">
           🚀 צא להרפתקה!
@@ -115,7 +135,7 @@
         <!-- כרטיס התרגיל האופקי (רגיל, בלי מאונך!) -->
         <div class="question-card">
           <div class="question-header-row">
-            <span id="questionCounter" class="q-counter">שאלה 1 מתוך 6</span>
+            <span id="questionCounter" class="q-counter">שאלה 1 מתוך 5</span>
             <div class="question-tools">
               <button id="hintBtn" class="mini-tool-btn" type="button">💡 רמז</button>
               <button id="inputModeBtn" class="mini-tool-btn" type="button">⌨️ הקלדה</button>
@@ -158,15 +178,15 @@
       <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
     </section>
 
-    <!-- חלון סיום שלב -->
+    <!-- חלון סיום שלב (כולל הצצה מאוירת לעולם הבא אחרי שלב 100!) -->
     <div id="resultModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
       <div class="modal-card result-card">
         <div id="resultBadge" class="result-emoji">🏆</div>
         <h2 id="resultTitle">כל הכבוד! השלב הושלם!</h2>
         <div id="resultStars" class="result-stars">⭐⭐⭐</div>
         <p id="resultText" class="result-text"></p>
-        <div id="resultCoinsPill" class="reward-pill">+25 🪙</div>
-        <div id="resultUnlockNote" class="unlock-banner hidden"></div>
+        <div id="resultCoinsPill" class="reward-pill">+20 🪙</div>
+        <div id="resultNextWorldPreview" class="result-next-world-preview hidden"></div>
         <div class="result-actions">
           <button id="resultNextBtn" class="primary-btn" type="button">השלב הבא ▶</button>
           <button id="resultRetryBtn" class="secondary-btn" type="button">שחק שוב ↺</button>
@@ -215,7 +235,7 @@
         <div class="modal-header">
           <div>
             <h2>🗺️ מפת העולמות האינסופית</h2>
-            <p class="modal-sub">טוס עם ספינת האוויר לכל עולם שפתחת — וגלה עוד אינסוף עולמות!</p>
+            <p class="modal-sub">סיים 100 שלבים בכל עולם כדי לפתוח ולטוס אל העולם הבא — עד אינסוף!</p>
           </div>
           <button class="close-modal-btn" data-close="worldsModal" type="button" aria-label="סגור">✕</button>
         </div>
