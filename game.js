@@ -620,6 +620,8 @@
       stage,
       index: 0,
       hearts: 3,
+      hintsLeft: 3,
+      hintUsedThisQuestion: false,
       streak: 0,
       earnedCoins: 0,
       typedValue: "",
@@ -673,16 +675,32 @@
     els.inputModeBtn.textContent = isKeypad ? "🔘 בחירה" : "⌨️ הקלדה";
   }
 
+  function renderHintButton() {
+    if (!activeRun) return;
+    const left = activeRun.hintsLeft;
+    if (left > 0) {
+      els.hintBtn.textContent = `💡 רמז (${left})`;
+      els.hintBtn.disabled = false;
+      els.hintBtn.classList.remove("hint-empty");
+    } else {
+      els.hintBtn.textContent = "💡 אין רמזים (0)";
+      els.hintBtn.disabled = true;
+      els.hintBtn.classList.add("hint-empty");
+    }
+  }
+
   function loadNextQuestion() {
     if (!activeRun) return;
     const { stage, index } = activeRun;
     activeRun.locked = false;
+    activeRun.hintUsedThisQuestion = false;
     activeRun.typedValue = "";
     activeRun.currentQ = DATA.generateQuestion(stage.operation, stage.level, state.age);
 
     renderHeartsAndStreak();
     renderTrack();
     renderInputMode();
+    renderHintButton();
 
     els.questionCounter.textContent = `שאלה ${index + 1} מתוך ${stage.questions}`;
     els.questionEquation.textContent = activeRun.currentQ.text;
@@ -1105,8 +1123,20 @@
   });
 
   els.hintBtn.addEventListener("click", () => {
+    if (!activeRun || activeRun.locked) return;
+    if (activeRun.hintUsedThisQuestion) {
+      els.hintBox.classList.remove("hidden");
+      return;
+    }
+    if (activeRun.hintsLeft <= 0) {
+      SFX.error();
+      return;
+    }
     SFX.click();
+    activeRun.hintsLeft -= 1;
+    activeRun.hintUsedThisQuestion = true;
     els.hintBox.classList.remove("hidden");
+    renderHintButton();
   });
 
   els.inputModeBtn.addEventListener("click", () => {

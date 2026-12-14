@@ -1129,8 +1129,16 @@ body {
   cursor: pointer;
 }
 
-.mini-tool-btn:hover {
+.mini-tool-btn:hover:not(:disabled) {
   border-color: var(--blue);
+}
+
+.mini-tool-btn.hint-empty,
+.mini-tool-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #e2e8f0;
+  color: #64748b;
 }
 
 .equation-display {

@@ -1,13 +1,13 @@
 // Service Worker (Network-First) כדי לאפשר התקנה כאפליקציה בטלפון ותמיד לטעון את הגרסה החדשה ביותר
-const CACHE_NAME = "beeri-math-pwa-v8";
+const CACHE_NAME = "beeri-math-pwa-v9";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=8",
-  "./data.js?v=8",
-  "./sound.js?v=8",
-  "./game.js?v=8",
-  "./manifest.json?v=8",
+  "./style.css?v=9",
+  "./data.js?v=9",
+  "./sound.js?v=9",
+  "./game.js?v=9",
+  "./manifest.json?v=9",
   "./icon-192.png",
   "./icon-512.png"
 ];
