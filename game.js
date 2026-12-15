@@ -81,12 +81,14 @@
     stageScreen: document.getElementById("stageScreen"),
     exitStageBtn: document.getElementById("exitStageBtn"),
     stageTitleLabel: document.getElementById("stageTitleLabel"),
+    shieldBadge: document.getElementById("shieldBadge"),
     heartsDisplay: document.getElementById("heartsDisplay"),
     streakBadge: document.getElementById("streakBadge"),
     trackStones: document.getElementById("trackStones"),
     trackHero: document.getElementById("trackHero"),
     trackGoal: document.getElementById("trackGoal"),
     questionCounter: document.getElementById("questionCounter"),
+    zapWrongBtn: document.getElementById("zapWrongBtn"),
     hintBtn: document.getElementById("hintBtn"),
     inputModeBtn: document.getElementById("inputModeBtn"),
     questionEquation: document.getElementById("questionEquation"),
@@ -329,6 +331,99 @@
           <rect x="785" y="310" width="24" height="68" rx="9" fill="#fef3c7"/>
           <path d="M745 315 C750 258, 845 258, 850 315 Z" fill="#a855f7"/>
         </g>
+      `;
+    } else if (b.id === "dinosaurs") {
+      decor = `
+        <polygon points="690,340 805,135 920,340" fill="#4d7c0f" opacity="0.85"/>
+        <ellipse cx="240" cy="365" rx="95" ry="26" fill="#0d9488" opacity="0.7"/>
+        <text x="175" y="295" font-size="54">🦕</text>
+        <text x="670" y="285" font-size="52">🦖</text>
+        <text x="440" y="340" font-size="36">🥚</text>
+        <text x="830" y="325" font-size="40">🌿</text>
+      `;
+    } else if (b.id === "candy") {
+      decor = `
+        <g class="drift-slow" fill="#ffffff" opacity="0.9">
+          <ellipse cx="195" cy="110" rx="64" ry="24"/><ellipse cx="775" cy="120" rx="68" ry="25"/>
+        </g>
+        <rect x="168" y="255" width="10" height="90" fill="#ffffff"/>
+        <circle cx="173" cy="245" r="36" fill="#ec4899" stroke="#ffffff" stroke-width="6"/>
+        <rect x="815" y="245" width="10" height="95" fill="#ffffff"/>
+        <circle cx="820" cy="235" r="34" fill="#38bdf8" stroke="#fef08a" stroke-width="6"/>
+        <text x="315" y="315" font-size="44">🧁</text>
+        <text x="650" y="310" font-size="44">🍩</text>
+        <text x="485" y="280" font-size="42">🍦</text>
+      `;
+    } else if (b.id === "pirates") {
+      decor = `
+        <circle cx="835" cy="100" r="44" fill="#fef08a" opacity="0.9"/>
+        <g class="drift-slow">
+          <text x="180" y="275" font-size="56">⛵</text>
+        </g>
+        <text x="720" y="290" font-size="52">🏴‍☠️</text>
+        <text x="475" y="325" font-size="40">🦜</text>
+        <text x="840" y="345" font-size="36">⚓</text>
+      `;
+    } else if (b.id === "robots") {
+      decor = `
+        <rect x="120" y="180" width="70" height="170" rx="8" fill="#1e293b" stroke="#22d3ee" stroke-width="3"/>
+        <rect x="210" y="130" width="85" height="220" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+        <rect x="720" y="150" width="80" height="200" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="3"/>
+        <rect x="820" y="195" width="68" height="155" rx="8" fill="#0f172a" stroke="#22d3ee" stroke-width="3"/>
+        <g class="bubble-rise" fill="#22d3ee">
+          <circle cx="250" cy="165" r="5"/><circle cx="760" cy="185" r="5"/><circle cx="500" cy="115" r="6"/>
+        </g>
+        <text x="465" y="265" font-size="52">🤖</text>
+        <text x="615" y="175" font-size="38">🛸</text>
+      `;
+    } else if (b.id === "ninja") {
+      decor = `
+        <circle cx="500" cy="145" r="64" fill="#fecdd3" opacity="0.88"/>
+        <text x="462" y="270" font-size="58">⛩️</text>
+        <text x="195" y="295" font-size="46">🌸</text>
+        <text x="755" y="285" font-size="46">🏮</text>
+        <text x="320" y="330" font-size="42">🎋</text>
+        <text x="645" y="330" font-size="42">🥷</text>
+      `;
+    } else if (b.id === "castle") {
+      decor = `
+        <g class="drift-slow" fill="#ffffff" opacity="0.9">
+          <ellipse cx="180" cy="105" rx="64" ry="22"/><ellipse cx="795" cy="115" rx="66" ry="22"/>
+        </g>
+        <text x="455" y="270" font-size="68">🏰</text>
+        <text x="200" y="320" font-size="42">🛡️</text>
+        <text x="760" y="320" font-size="42">🐴</text>
+        <text x="650" y="210" font-size="34">🪄</text>
+      `;
+    } else if (b.id === "crystals") {
+      decor = `
+        <polygon points="150,355 188,200 226,355" fill="#22d3ee" stroke="#ecfeff" stroke-width="4"/>
+        <polygon points="215,365 245,260 278,365" fill="#a855f7" stroke="#f3e8ff" stroke-width="3"/>
+        <polygon points="755,355 798,185 842,355" fill="#38bdf8" stroke="#e0f2fe" stroke-width="4"/>
+        <polygon points="710,365 742,255 774,365" fill="#c084fc" stroke="#f3e8ff" stroke-width="3"/>
+        <g class="bubble-rise" fill="#fef08a">
+          <circle cx="350" cy="130" r="5"/><circle cx="520" cy="100" r="6"/><circle cx="670" cy="140" r="5"/>
+        </g>
+        <text x="475" y="285" font-size="48">💎</text>
+      `;
+    } else if (b.id === "safari") {
+      decor = `
+        <circle cx="500" cy="160" r="66" fill="#fef08a" opacity="0.9"/>
+        <text x="180" y="310" font-size="52">🦒</text>
+        <text x="735" y="315" font-size="52">🐘</text>
+        <text x="475" y="330" font-size="48">🦁</text>
+        <text x="320" y="340" font-size="40">🦓</text>
+      `;
+    } else if (b.id === "rainbow") {
+      decor = `
+        <path d="M130 355 A370 250 0 0 1 870 355" fill="none" stroke="#ef4444" stroke-width="14" opacity="0.65"/>
+        <path d="M148 355 A352 234 0 0 1 852 355" fill="none" stroke="#facc15" stroke-width="14" opacity="0.7"/>
+        <path d="M166 355 A334 218 0 0 1 834 355" fill="none" stroke="#22c55e" stroke-width="14" opacity="0.68"/>
+        <path d="M184 355 A316 202 0 0 1 816 355" fill="none" stroke="#38bdf8" stroke-width="14" opacity="0.68"/>
+        <path d="M202 355 A298 186 0 0 1 798 355" fill="none" stroke="#a855f7" stroke-width="14" opacity="0.68"/>
+        <text x="468" y="315" font-size="54">🦄</text>
+        <text x="210" y="210" font-size="34">✨</text>
+        <text x="770" y="205" font-size="34">⭐</text>
       `;
     } else {
       decor = `
@@ -613,15 +708,27 @@
     }, 1150);
   }
 
-  // ========== הרפתקת שלב (פתרון תרגילים רגילים בלבד: +, −, ×, ÷) ==========
+  function getCurrentCreature() {
+    return DATA.creatures.find((c) => c.id === state.selectedCreature) || DATA.creatures[0];
+  }
+
+  // ========== הרפתקת שלב (פתרון תרגילים רגילים בלבד + עזרות קטנות מהיצור!) ==========
   function startStage(world, stage) {
+    const creature = getCurrentCreature();
+    const perk = creature.perk || { bonusCoins: 0, extraHints: 0, zapWrong: 0, shieldOnce: false };
+
     activeRun = {
       world,
       stage,
+      creature,
+      perk,
       index: 0,
       hearts: 3,
-      hintsLeft: 3,
+      hintsLeft: 3 + (perk.extraHints || 0),
       hintUsedThisQuestion: false,
+      zapsLeft: perk.zapWrong || 0,
+      zapUsedThisQuestion: false,
+      shieldLeft: perk.shieldOnce ? 1 : 0,
       streak: 0,
       earnedCoins: 0,
       typedValue: "",
@@ -660,6 +767,12 @@
   function renderHeartsAndStreak() {
     if (!activeRun) return;
     els.heartsDisplay.textContent = "❤️".repeat(activeRun.hearts) + "🤍".repeat(Math.max(0, 3 - activeRun.hearts));
+    if (activeRun.shieldLeft > 0) {
+      els.shieldBadge.textContent = "🛡️ מגן";
+      els.shieldBadge.classList.remove("hidden");
+    } else {
+      els.shieldBadge.classList.add("hidden");
+    }
     if (activeRun.streak >= 2) {
       els.streakBadge.textContent = `🔥 רצף ${activeRun.streak}`;
       els.streakBadge.classList.remove("hidden");
@@ -668,11 +781,30 @@
     }
   }
 
+  function renderZapButton() {
+    if (!activeRun || !activeRun.perk.zapWrong) {
+      els.zapWrongBtn.classList.add("hidden");
+      return;
+    }
+    const isKeypad = state.inputMode === "keypad";
+    els.zapWrongBtn.classList.toggle("hidden", isKeypad);
+    if (activeRun.zapsLeft > 0 && !activeRun.zapUsedThisQuestion) {
+      els.zapWrongBtn.textContent = `⚡ מחק טעות (${activeRun.zapsLeft})`;
+      els.zapWrongBtn.disabled = false;
+      els.zapWrongBtn.classList.remove("hint-empty");
+    } else {
+      els.zapWrongBtn.textContent = activeRun.zapsLeft > 0 ? "⚡ הופעל בשאלה" : "⚡ מוצה (0)";
+      els.zapWrongBtn.disabled = true;
+      els.zapWrongBtn.classList.add("hint-empty");
+    }
+  }
+
   function renderInputMode() {
     const isKeypad = state.inputMode === "keypad";
     els.choicesGrid.classList.toggle("hidden", isKeypad);
     els.keypadArea.classList.toggle("hidden", !isKeypad);
     els.inputModeBtn.textContent = isKeypad ? "🔘 בחירה" : "⌨️ הקלדה";
+    renderZapButton();
   }
 
   function renderHintButton() {
@@ -694,6 +826,7 @@
     const { stage, index } = activeRun;
     activeRun.locked = false;
     activeRun.hintUsedThisQuestion = false;
+    activeRun.zapUsedThisQuestion = false;
     activeRun.typedValue = "";
     activeRun.currentQ = DATA.generateQuestion(stage.operation, stage.level, state.age);
 
@@ -701,6 +834,7 @@
     renderTrack();
     renderInputMode();
     renderHintButton();
+    renderZapButton();
 
     els.questionCounter.textContent = `שאלה ${index + 1} מתוך ${stage.questions}`;
     els.questionEquation.textContent = activeRun.currentQ.text;
@@ -728,16 +862,19 @@
     if (Number(value) === q.answer) {
       activeRun.locked = true;
       activeRun.streak += 1;
-      const bonus = activeRun.streak >= 3 ? 5 : 3;
+      const baseBonus = activeRun.streak >= 3 ? 5 : 3;
+      const creatureBonus = activeRun.perk.bonusCoins || 0;
+      const bonus = baseBonus + creatureBonus;
       activeRun.earnedCoins += bonus;
 
       if (clickedBtn) clickedBtn.classList.add("correct");
       SFX.success(activeRun.streak);
       SFX.hop();
 
+      const perkNote = creatureBonus > 0 ? ` (כולל +${creatureBonus} מ${activeRun.creature.name})` : "";
       els.stageFeedback.textContent = activeRun.streak >= 3
-        ? `וואו! רצף ${activeRun.streak}! +${bonus} 🪙`
-        : `מעולה! תשובה נכונה! +${bonus} 🪙`;
+        ? `וואו! רצף ${activeRun.streak}! +${bonus} 🪙${perkNote}`
+        : `מעולה! תשובה נכונה! +${bonus} 🪙${perkNote}`;
       els.stageFeedback.className = "stage-feedback ok";
 
       els.trackHero.classList.remove("hop");
@@ -758,11 +895,24 @@
       }, 720);
     } else {
       activeRun.streak = 0;
-      activeRun.hearts = Math.max(0, activeRun.hearts - 1);
       if (clickedBtn) {
         clickedBtn.classList.add("wrong");
         clickedBtn.disabled = true;
       }
+
+      // מגן טעות קטן (פעם אחת בשלב אצל גלקסי/גולדי)
+      if (activeRun.shieldLeft > 0) {
+        activeRun.shieldLeft -= 1;
+        SFX.coin();
+        renderHeartsAndStreak();
+        els.stageFeedback.textContent = `🛡️ ${activeRun.creature.name} הפעיל מגן קטן ושמר לך על הלב! נסה שוב`;
+        els.stageFeedback.className = "stage-feedback ok";
+        activeRun.typedValue = "";
+        els.typedDisplay.textContent = "?";
+        return;
+      }
+
+      activeRun.hearts = Math.max(0, activeRun.hearts - 1);
       SFX.error();
       renderHeartsAndStreak();
 
@@ -971,6 +1121,7 @@
         <div class="shop-item-art">${DATA.renderCreatureSVG(creature.id, 72)}</div>
         <div class="shop-item-name">${creature.name}</div>
         <div class="shop-item-desc">${creature.tag}</div>
+        <div class="shop-perk-pill">${creature.perkText}</div>
         <button type="button" class="shop-action-btn ${btnClass}" ${disabled ? "disabled" : ""}>${btnText}</button>
       `;
 
@@ -1002,7 +1153,8 @@
     SFX.click();
     els.worldsGrid.innerHTML = "";
     const highestUnlocked = getHighestUnlockedWorld();
-    const showUpTo = highestUnlocked + 3;
+    // מציג את כל 18 העולמות הייחודיים (ועוד עולמות אינסופיים ככל שמתקדמים!)
+    const showUpTo = Math.max(DATA.biomes.length, highestUnlocked + 4);
 
     for (let num = 1; num <= showUpTo; num++) {
       const w = DATA.getWorld(num);
@@ -1120,6 +1272,23 @@
     activeRun = null;
     els.stageScreen.classList.add("hidden");
     renderMap("smooth");
+  });
+
+  els.zapWrongBtn.addEventListener("click", () => {
+    if (!activeRun || activeRun.locked || activeRun.zapsLeft <= 0 || activeRun.zapUsedThisQuestion) return;
+    const wrongButtons = Array.from(els.choicesGrid.querySelectorAll(".choice-btn")).filter(
+      (b) => !b.disabled && Number(b.textContent) !== activeRun.currentQ.answer
+    );
+    if (wrongButtons.length === 0) return;
+    const victim = wrongButtons[Math.floor(Math.random() * wrongButtons.length)];
+    victim.classList.add("wrong");
+    victim.disabled = true;
+    activeRun.zapsLeft -= 1;
+    activeRun.zapUsedThisQuestion = true;
+    SFX.coin();
+    els.stageFeedback.textContent = `⚡ ${activeRun.creature.name} מחק תשובה שגויה אחת!`;
+    els.stageFeedback.className = "stage-feedback ok";
+    renderZapButton();
   });
 
   els.hintBtn.addEventListener("click", () => {

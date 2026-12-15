@@ -166,6 +166,168 @@ window.MATH_DATA = (() => {
       pathBorder: "#0891b2",
       props: ["🪐", "⭐", "☄️", "🛸", "🌙", "✨"],
       zoneNames: ["מכתש הירח", "שביל המטאורים", "טבעות שבתאי", "עמק הכוכבים", "תחנת החלל", "גשר השביט", "ערפילית האור", "שער הגלקסיה", "כוכב הזהב", "אוצר היקום"]
+    },
+    {
+      id: "dinosaurs",
+      baseName: "עמק הדינוזאורים",
+      emoji: "🦖",
+      badgeColor: "#15803d",
+      skyTop: "#0ea5e9",
+      skyMid: "#84cc16",
+      skyBottom: "#fef08a",
+      seaTop: "#14b8a6",
+      seaBottom: "#0f766e",
+      islandMain: "#65a30d",
+      islandLight: "#a3e635",
+      islandDark: "#3f6212",
+      pathColor: "#fde68a",
+      pathBorder: "#854d0e",
+      props: ["🦖", "🦕", "🥚", "🌿", "🌋", "🦴"],
+      zoneNames: ["קן הביצים הענק", "יער השרכים", "גשר הטריצרטופס", "אגם הברונטוזאורוס", "עמק העקבות", "מערת המאובנים", "מצוק הפטרודקטיל", "שביל הטי-רקס", "שער הדינוזאורים", "אוצר העידן הקדום"]
+    },
+    {
+      id: "candy",
+      baseName: "ממלכת הממתקים",
+      emoji: "🍭",
+      badgeColor: "#ec4899",
+      skyTop: "#f472b6",
+      skyMid: "#fbcfe8",
+      skyBottom: "#fef9c3",
+      seaTop: "#f9a8d4",
+      seaBottom: "#db2777",
+      islandMain: "#fb7185",
+      islandLight: "#fda4af",
+      islandDark: "#be123c",
+      pathColor: "#ffffff",
+      pathBorder: "#db2777",
+      props: ["🍭", "🍩", "🧁", "🍦", "🍬", "🍫"],
+      zoneNames: ["גבעת הגלידה", "נהר השוקולד", "יער הסוכריות", "גשר הוופל", "עמק הדונאטס", "מגדל המרשמלו", "שביל הצמר גפן", "מערת הגומי", "שער העוגיות", "ארמון הממתקים הזהוב"]
+    },
+    {
+      id: "pirates",
+      baseName: "אי הפיראטים",
+      emoji: "🏴‍☠️",
+      badgeColor: "#b45309",
+      skyTop: "#0284c7",
+      skyMid: "#38bdf8",
+      skyBottom: "#fde68a",
+      seaTop: "#0369a1",
+      seaBottom: "#0c4a6e",
+      islandMain: "#eab308",
+      islandLight: "#fde047",
+      islandDark: "#a16207",
+      pathColor: "#fef3c7",
+      pathBorder: "#78350f",
+      props: ["🏴‍☠️", "⛵", "🦜", "⚓", "🗺️", "🪙"],
+      zoneNames: ["חוף העוגן", "מפרץ הספינות", "מערת התוכים", "גשר החבלים", "סלע הגולגולת", "לגונת המצפן", "שביל מפת האוצר", "מגדל התצפית", "שער הקפטן", "תיבת הפיראטים האגדית"]
+    },
+    {
+      id: "robots",
+      baseName: "עיר הרובוטים",
+      emoji: "🤖",
+      badgeColor: "#0891b2",
+      skyTop: "#0f172a",
+      skyMid: "#1e3a8a",
+      skyBottom: "#06b6d4",
+      seaTop: "#0284c7",
+      seaBottom: "#0f172a",
+      islandMain: "#334155",
+      islandLight: "#64748b",
+      islandDark: "#0f172a",
+      pathColor: "#22d3ee",
+      pathBorder: "#0284c7",
+      props: ["🤖", "⚡", "🛸", "🔋", "⚙️", "💻"],
+      zoneNames: ["כיכר הרובוטים", "גשר הניאון", "מפעל הגלגלים", "שדרת הלייזר", "תחנת החשמל", "מגדל החיישנים", "מנהרת ההולוגרמה", "נמל הרחפנים", "שער הטורבו", "ליבת העתיד הזהובה"]
+    },
+    {
+      id: "ninja",
+      baseName: "מקדש הנינג'ות",
+      emoji: "🥷",
+      badgeColor: "#be123c",
+      skyTop: "#9f1239",
+      skyMid: "#fb7185",
+      skyBottom: "#ffe4e6",
+      seaTop: "#334155",
+      seaBottom: "#0f172a",
+      islandMain: "#16a34a",
+      islandLight: "#4ade80",
+      islandDark: "#14532d",
+      pathColor: "#fecdd3",
+      pathBorder: "#9f1239",
+      props: ["🥷", "⛩️", "🌸", "🏮", "🎋", "⚔️"],
+      zoneNames: ["יער הבמבוק", "גשר הפריחה", "חצר הפנסים", "מפלי הצללים", "שביל הרוח", "מדרגות הענן", "מגדל האימונים", "גג הפגודה", "שער הסמוראי", "מקדש הנינג'ה הזהוב"]
+    },
+    {
+      id: "castle",
+      baseName: "טירת האבירים",
+      emoji: "🏰",
+      badgeColor: "#6d28d9",
+      skyTop: "#2563eb",
+      skyMid: "#60a5fa",
+      skyBottom: "#dbeafe",
+      seaTop: "#1d4ed8",
+      seaBottom: "#1e3a8a",
+      islandMain: "#10b981",
+      islandLight: "#34d399",
+      islandDark: "#047857",
+      pathColor: "#fef08a",
+      pathBorder: "#6d28d9",
+      props: ["🏰", "🛡️", "⚔️", "👑", "🐴", "🪄"],
+      zoneNames: ["שער הטירה", "הגשר הנפתח", "חצר האבירים", "מגדל הקוסם", "גן הממלכה", "אולם המגינים", "יער האגדות", "מצודת הצפון", "שער המלך", "אולם הכתר המלכותי"]
+    },
+    {
+      id: "crystals",
+      baseName: "מערת הקריסטלים",
+      emoji: "💎",
+      badgeColor: "#0e7490",
+      skyTop: "#1e1b4b",
+      skyMid: "#581c87",
+      skyBottom: "#06b6d4",
+      seaTop: "#0e7490",
+      seaBottom: "#164e63",
+      islandMain: "#7c3aed",
+      islandLight: "#a78bfa",
+      islandDark: "#4c1d95",
+      pathColor: "#67e8f9",
+      pathBorder: "#0891b2",
+      props: ["💎", "🔮", "✨", "🪨", "💠", "🌟"],
+      zoneNames: ["פתח המערה", "אולם היהלומים", "נהר הטורקיז", "גשר האמטיסט", "מפל הניצוצות", "יער האבנים הזוהרות", "נקיק הספיר", "מגדל הבדולח", "שער הקריסטל", "אוצר היהלום הענק"]
+    },
+    {
+      id: "safari",
+      baseName: "סוואנת החיות",
+      emoji: "🦁",
+      badgeColor: "#c2410c",
+      skyTop: "#ea580c",
+      skyMid: "#fb923c",
+      skyBottom: "#fef08a",
+      seaTop: "#0ea5e9",
+      seaBottom: "#0369a1",
+      islandMain: "#d97706",
+      islandLight: "#fbbf24",
+      islandDark: "#92400e",
+      pathColor: "#fef3c7",
+      pathBorder: "#9a3412",
+      props: ["🦁", "🦒", "🐘", "🦓", "🌳", "☀️"],
+      zoneNames: ["מישור הזברות", "עץ הג'ירפות", "אגם הפילים", "שביל השקיעה", "גבעת הנמרים", "מעיין הסוואנה", "יער השיטה", "סלע האריות", "שער הספארי", "אוצר מלך החיות"]
+    },
+    {
+      id: "rainbow",
+      baseName: "אי הקשת הקסום",
+      emoji: "🌈",
+      badgeColor: "#db2777",
+      skyTop: "#38bdf8",
+      skyMid: "#a855f7",
+      skyBottom: "#fbcfe8",
+      seaTop: "#ec4899",
+      seaBottom: "#6d28d9",
+      islandMain: "#34d399",
+      islandLight: "#6ee7b7",
+      islandDark: "#059669",
+      pathColor: "#fde047",
+      pathBorder: "#ec4899",
+      props: ["🌈", "🦄", "⭐", "✨", "🦋", "🎀"],
+      zoneNames: ["שער הצבעים", "גשר הקשת", "עמק החדי-קרן", "מפל הנצנצים", "שביל העננים הוורודים", "גן הכוכבים", "אי הפרפרים", "מגדל האור", "שער הקסם", "אוצר קצה הקשת"]
     }
   ];
 
@@ -273,16 +435,48 @@ window.MATH_DATA = (() => {
     };
   }
 
-  // יצורים מצוירים וידידותיים (בסגנון הדמויות של עשר אצבעות!)
+  // יצורים מצוירים וידידותיים — ככל שהיצור מתקדם יותר, הוא נותן עזרה קטנה ונחמדה במשחק!
   const creatures = [
-    { id: "fluffy", name: "פלאפי", tag: "יצור היער", body: "#4ade80", belly: "#dcfce7", accent: "#16a34a", cheeks: "#fb7185", price: 0, style: "leaf" },
-    { id: "bloopy", name: "בלופי", tag: "יצור הבועות", body: "#38bdf8", belly: "#e0f2fe", accent: "#0284c7", cheeks: "#f472b6", price: 0, style: "fins" },
-    { id: "chilli", name: "צ'ילי", tag: "יצור האש", body: "#fb923c", belly: "#ffedd5", accent: "#ea580c", cheeks: "#fde047", price: 0, style: "horns" },
-    { id: "poofy", name: "פופי", tag: "יצור הענן", body: "#c084fc", belly: "#f3e8ff", accent: "#7c3aed", cheeks: "#f9a8d4", price: 45, style: "ears" },
-    { id: "crysty", name: "קריסטי", tag: "יצור הקרח", body: "#67e8f9", belly: "#ecfeff", accent: "#0891b2", cheeks: "#93c5fd", price: 75, style: "crystal" },
-    { id: "zappy", name: "זאפי", tag: "יצור הברק", body: "#facc15", belly: "#fef9c3", accent: "#ca8a04", cheeks: "#fb923c", price: 110, style: "bolt" },
-    { id: "galaxy", name: "גלקסי", tag: "יצור הכוכבים", body: "#818cf8", belly: "#e0e7ff", accent: "#4338ca", cheeks: "#f472b6", price: 150, style: "alien" },
-    { id: "goldy", name: "גולדי", tag: "דרקון הזהב", body: "#f59e0b", belly: "#fef3c7", accent: "#b45309", cheeks: "#f87171", price: 210, style: "dragon" }
+    {
+      id: "fluffy", name: "פלאפי", tag: "יצור היער", body: "#4ade80", belly: "#dcfce7", accent: "#16a34a", cheeks: "#fb7185", price: 0, style: "leaf",
+      perkText: "חבר התחלתי נאמן",
+      perk: { bonusCoins: 0, extraHints: 0, zapWrong: 0, shieldOnce: false }
+    },
+    {
+      id: "bloopy", name: "בלופי", tag: "יצור הבועות", body: "#38bdf8", belly: "#e0f2fe", accent: "#0284c7", cheeks: "#f472b6", price: 0, style: "fins",
+      perkText: "חבר התחלתי נאמן",
+      perk: { bonusCoins: 0, extraHints: 0, zapWrong: 0, shieldOnce: false }
+    },
+    {
+      id: "chilli", name: "צ'ילי", tag: "יצור האש", body: "#fb923c", belly: "#ffedd5", accent: "#ea580c", cheeks: "#fde047", price: 0, style: "horns",
+      perkText: "חבר התחלתי נאמן",
+      perk: { bonusCoins: 0, extraHints: 0, zapWrong: 0, shieldOnce: false }
+    },
+    {
+      id: "poofy", name: "פופי", tag: "יצור הענן", body: "#c084fc", belly: "#f3e8ff", accent: "#7c3aed", cheeks: "#f9a8d4", price: 45, style: "ears",
+      perkText: "🪙 +1 מטבע בונוס בכל תשובה נכונה",
+      perk: { bonusCoins: 1, extraHints: 0, zapWrong: 0, shieldOnce: false }
+    },
+    {
+      id: "crysty", name: "קריסטי", tag: "יצור הקרח", body: "#67e8f9", belly: "#ecfeff", accent: "#0891b2", cheeks: "#93c5fd", price: 75, style: "crystal",
+      perkText: "💡 +1 רמז נוסף בשלב • 🪙 +1 מטבע",
+      perk: { bonusCoins: 1, extraHints: 1, zapWrong: 0, shieldOnce: false }
+    },
+    {
+      id: "zappy", name: "זאפי", tag: "יצור הברק", body: "#facc15", belly: "#fef9c3", accent: "#ca8a04", cheeks: "#fb923c", price: 110, style: "bolt",
+      perkText: "⚡ מוחק תשובה שגויה אחת פעם בשלב • 🪙 +2",
+      perk: { bonusCoins: 2, extraHints: 0, zapWrong: 1, shieldOnce: false }
+    },
+    {
+      id: "galaxy", name: "גלקסי", tag: "יצור הכוכבים", body: "#818cf8", belly: "#e0e7ff", accent: "#4338ca", cheeks: "#f472b6", price: 150, style: "alien",
+      perkText: "🛡️ מגן על לב אחד פעם בשלב • 💡 +1 רמז • 🪙 +2",
+      perk: { bonusCoins: 2, extraHints: 1, zapWrong: 0, shieldOnce: true }
+    },
+    {
+      id: "goldy", name: "גולדי", tag: "דרקון הזהב", body: "#f59e0b", belly: "#fef3c7", accent: "#b45309", cheeks: "#f87171", price: 210, style: "dragon",
+      perkText: "🛡️ מגן לב + ⚡ מחיקת טעות (פעם בשלב) + 💡 +1 + 🪙 +3",
+      perk: { bonusCoins: 3, extraHints: 1, zapWrong: 1, shieldOnce: true }
+    }
   ];
 
   // ספינות אוויר שאפשר לקנות במטבעות ולהטיס בין העולמות!

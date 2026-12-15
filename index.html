@@ -12,8 +12,8 @@
   <title>אי ההרפתקאות בחשבון</title>
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <link rel="manifest" href="manifest.json?v=9" />
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="manifest" href="manifest.json?v=10" />
+  <link rel="stylesheet" href="style.css?v=10" />
 </head>
 <body>
   <div id="app" class="game-root">
@@ -138,6 +138,7 @@
           <button id="exitStageBtn" class="stage-back-btn" type="button">🗺️ חזרה לאי</button>
           <div id="stageTitleLabel" class="stage-top-title">שביל הפרפרים</div>
           <div class="stage-top-right">
+            <div id="shieldBadge" class="shield-badge hidden" title="מגן טעות קטן של היצור">🛡️ מגן</div>
             <div id="heartsDisplay" class="hearts-display" aria-label="לבבות">❤️❤️❤️</div>
             <div id="streakBadge" class="streak-badge hidden">🔥 רצף 0</div>
           </div>
@@ -155,6 +156,7 @@
           <div class="question-header-row">
             <span id="questionCounter" class="q-counter">שאלה 1 מתוך 5</span>
             <div class="question-tools">
+              <button id="zapWrongBtn" class="mini-tool-btn zap-tool-btn hidden" type="button">⚡ מחק טעות (1)</button>
               <button id="hintBtn" class="mini-tool-btn" type="button">💡 רמז (3)</button>
               <button id="inputModeBtn" class="mini-tool-btn" type="button">⌨️ הקלדה</button>
             </div>
@@ -296,8 +298,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=9"></script>
-  <script src="sound.js?v=9"></script>
-  <script src="game.js?v=9"></script>
+  <script src="data.js?v=10"></script>
+  <script src="sound.js?v=10"></script>
+  <script src="game.js?v=10"></script>
 </body>
 </html>
