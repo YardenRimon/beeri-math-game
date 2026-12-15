@@ -1101,7 +1101,7 @@
       const canAfford = state.coins >= creature.price;
 
       const card = document.createElement("div");
-      card.className = `shop-item${equipped ? " equipped" : ""}`;
+      card.className = `shop-item${equipped ? " equipped" : ""}${creature.advanced ? " advanced-creature" : ""}`;
 
       let btnClass = "buy";
       let btnText = `אמץ ב-${creature.price} 🪙`;
@@ -1118,10 +1118,11 @@
       }
 
       card.innerHTML = `
+        ${creature.advanced ? `<div class="advanced-badge">⭐ יצור מתקדם</div>` : ""}
         <div class="shop-item-art">${DATA.renderCreatureSVG(creature.id, 72)}</div>
         <div class="shop-item-name">${creature.name}</div>
         <div class="shop-item-desc">${creature.tag}</div>
-        <div class="shop-perk-pill">${creature.perkText}</div>
+        <div class="shop-perk-pill${creature.advanced ? " advanced-perk" : ""}">${creature.perkText}</div>
         <button type="button" class="shop-action-btn ${btnClass}" ${disabled ? "disabled" : ""}>${btnText}</button>
       `;
 

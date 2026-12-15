@@ -435,45 +435,53 @@ window.MATH_DATA = (() => {
     };
   }
 
-  // יצורים מצוירים וידידותיים — ככל שהיצור מתקדם יותר, הוא נותן עזרה קטנה ונחמדה במשחק!
+  // יצורים מצוירים וידידותיים — היצורים המתקדמים (מזאפי ומעלה!) נותנים עזרה קטנה ונחמדה במשחק
   const creatures = [
     {
       id: "fluffy", name: "פלאפי", tag: "יצור היער", body: "#4ade80", belly: "#dcfce7", accent: "#16a34a", cheeks: "#fb7185", price: 0, style: "leaf",
-      perkText: "חבר התחלתי נאמן",
+      advanced: false,
+      perkText: "חבר הרפתקאות",
       perk: { bonusCoins: 0, extraHints: 0, zapWrong: 0, shieldOnce: false }
     },
     {
       id: "bloopy", name: "בלופי", tag: "יצור הבועות", body: "#38bdf8", belly: "#e0f2fe", accent: "#0284c7", cheeks: "#f472b6", price: 0, style: "fins",
-      perkText: "חבר התחלתי נאמן",
+      advanced: false,
+      perkText: "חבר הרפתקאות",
       perk: { bonusCoins: 0, extraHints: 0, zapWrong: 0, shieldOnce: false }
     },
     {
       id: "chilli", name: "צ'ילי", tag: "יצור האש", body: "#fb923c", belly: "#ffedd5", accent: "#ea580c", cheeks: "#fde047", price: 0, style: "horns",
-      perkText: "חבר התחלתי נאמן",
+      advanced: false,
+      perkText: "חבר הרפתקאות",
       perk: { bonusCoins: 0, extraHints: 0, zapWrong: 0, shieldOnce: false }
     },
     {
       id: "poofy", name: "פופי", tag: "יצור הענן", body: "#c084fc", belly: "#f3e8ff", accent: "#7c3aed", cheeks: "#f9a8d4", price: 45, style: "ears",
-      perkText: "🪙 +1 מטבע בונוס בכל תשובה נכונה",
-      perk: { bonusCoins: 1, extraHints: 0, zapWrong: 0, shieldOnce: false }
+      advanced: false,
+      perkText: "חבר הרפתקאות",
+      perk: { bonusCoins: 0, extraHints: 0, zapWrong: 0, shieldOnce: false }
     },
     {
       id: "crysty", name: "קריסטי", tag: "יצור הקרח", body: "#67e8f9", belly: "#ecfeff", accent: "#0891b2", cheeks: "#93c5fd", price: 75, style: "crystal",
-      perkText: "💡 +1 רמז נוסף בשלב • 🪙 +1 מטבע",
-      perk: { bonusCoins: 1, extraHints: 1, zapWrong: 0, shieldOnce: false }
+      advanced: false,
+      perkText: "חבר הרפתקאות",
+      perk: { bonusCoins: 0, extraHints: 0, zapWrong: 0, shieldOnce: false }
     },
     {
       id: "zappy", name: "זאפי", tag: "יצור הברק", body: "#facc15", belly: "#fef9c3", accent: "#ca8a04", cheeks: "#fb923c", price: 110, style: "bolt",
-      perkText: "⚡ מוחק תשובה שגויה אחת פעם בשלב • 🪙 +2",
-      perk: { bonusCoins: 2, extraHints: 0, zapWrong: 1, shieldOnce: false }
+      advanced: true,
+      perkText: "⚡ מוחק תשובה שגויה אחת פעם בשלב • 🪙 +1",
+      perk: { bonusCoins: 1, extraHints: 0, zapWrong: 1, shieldOnce: false }
     },
     {
       id: "galaxy", name: "גלקסי", tag: "יצור הכוכבים", body: "#818cf8", belly: "#e0e7ff", accent: "#4338ca", cheeks: "#f472b6", price: 150, style: "alien",
+      advanced: true,
       perkText: "🛡️ מגן על לב אחד פעם בשלב • 💡 +1 רמז • 🪙 +2",
       perk: { bonusCoins: 2, extraHints: 1, zapWrong: 0, shieldOnce: true }
     },
     {
       id: "goldy", name: "גולדי", tag: "דרקון הזהב", body: "#f59e0b", belly: "#fef3c7", accent: "#b45309", cheeks: "#f87171", price: 210, style: "dragon",
+      advanced: true,
       perkText: "🛡️ מגן לב + ⚡ מחיקת טעות (פעם בשלב) + 💡 +1 + 🪙 +3",
       perk: { bonusCoins: 3, extraHints: 1, zapWrong: 1, shieldOnce: true }
     }
